@@ -1,5 +1,6 @@
 'use client';
-import { useEffect, useState, useCallback } from 'react';
+
+import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import withAuth from '@/hooks/withAuth';
 import DashboardHeader from '@/components/dashboard/DashboardHeader';
 import {
@@ -8,18 +9,21 @@ import {
   RefreshCw,
   MapPin,
   Calendar,
-  CheckCircle2,
-  Clock,
-  Package,
   Truck,
-  XCircle,
   AlertCircle,
   User,
+  Shield,
+  Eye,
+  CheckCircle2,
+  Clock,
 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { getAdminOrders } from '@/lib/api/admin';
+import { IOrder } from '@/types/Order';
+import OrderStatusBadge from '@/components/orders/OrderStatusBadge';
+import AdminOrderManagementModal from '@/components/orders/AdminOrderManagementModal';
+import OrderDetailsModal from '@/components/orders/OrderDetailsModal';
 
-// Bengali date formatter
 const formatBengaliDate = (dateInput?: string | Date) => {
   if (!dateInput) return 'তারিখ অনুপলব্ধ';
   try {
@@ -35,7 +39,6 @@ const formatBengaliDate = (dateInput?: string | Date) => {
   }
 };
 
-// Bengali number formatter
 const formatBengaliNumber = (num: number) => {
   return Number(num || 0).toLocaleString('bn-BD');
 };
@@ -47,14 +50,20 @@ interface AdminOrdersClientProps {
 function AdminOrdersClient({ initialOrders = [] }: AdminOrdersClientProps) {
   const breadcrumb = [
     { label: 'ড্যাশবোর্ড', href: '/dashboard/admin' },
-    { label: 'সকল অর্ডার ট্র্যাকিং' },
+    { label: 'সকল অর্ডার ট্র্যাকিং ও ব্যবস্থাপনা' },
   ];
 
-  const [orders, setOrders] = useState<any[]>(initialOrders);
+  const [orders, setOrders] = useState<IOrder[]>(initialOrders);
   const [loading, setLoading] = useState(initialOrders.length === 0);
   const [activeStatus, setActiveStatus] = useState<string>('all');
   const [search, setSearch] = useState('');
   const [error, setError] = useState<string | null>(null);
+
+  const [selectedOrderForAdmin, setSelectedOrderForAdmin] = useState<IOrder | null>(null);
+  const [isAdminModalOpen, setIsAdminModalOpen] = useState(false);
+
+  const [selectedOrderForDetails, setSelectedOrderForDetails] = useState<IOrder | null>(null);
+  const [isDetailsModalOpen, setIsDetailsModalOpen] = useState(false);
 
   const loadOrders = useCallback(async () => {
     try {
@@ -77,40 +86,32 @@ function AdminOrdersClient({ initialOrders = [] }: AdminOrdersClientProps) {
     }
   }, [loadOrders, activeStatus, search, initialOrders.length]);
 
-  const renderStatusBadge = (status: string) => {
-    switch (status) {
-      case 'delivered':
-        return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
-            <CheckCircle2 size={12} /> ডেলিভারি সম্পন্ন
-          </span>
-        );
-      case 'shipped':
-        return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 dark:bg-blue-950/50 dark:text-blue-400 border border-blue-200 dark:border-blue-800">
-            <Truck size={12} /> কুরিয়ারে
-          </span>
-        );
-      case 'confirmed':
-        return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-purple-50 text-purple-700 dark:bg-purple-950/50 dark:text-purple-400 border border-purple-200 dark:border-purple-800">
-            <Package size={12} /> নিশ্চিতকৃত
-          </span>
-        );
-      case 'cancelled':
-        return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 dark:bg-rose-950/50 dark:text-rose-400 border border-rose-200 dark:border-rose-800">
-            <XCircle size={12} /> বাতিল
-          </span>
-        );
-      case 'pending':
-      default:
-        return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 dark:bg-amber-950/50 dark:text-amber-400 border border-amber-200 dark:border-amber-800">
-            <Clock size={12} /> অপেক্ষমান
-          </span>
-        );
-    }
+  // Real-time statistics across all loaded orders
+  const stats = useMemo(() => {
+    const total = orders.length;
+    const pending = orders.filter((o) => (o.status || '').toUpperCase() === 'PENDING').length;
+    const inTransit = orders.filter((o) => {
+      const s = (o.status || '').toUpperCase();
+      return ['CONFIRMED', 'PROCESSING', 'PACKED', 'SHIPPED', 'OUT_FOR_DELIVERY'].includes(s);
+    }).length;
+    const delivered = orders.filter((o) => (o.status || '').toUpperCase() === 'DELIVERED').length;
+    const issues = orders.filter((o) => {
+      const s = (o.status || '').toUpperCase();
+      return ['CANCELLED', 'DELIVERY_FAILED', 'RETURN_REQUESTED', 'RETURNED'].includes(s);
+    }).length;
+    const totalRevenue = orders.reduce((sum, o) => sum + (o.totalAmount || 0), 0);
+
+    return { total, pending, inTransit, delivered, issues, totalRevenue };
+  }, [orders]);
+
+  const handleOpenAdminModal = (order: IOrder) => {
+    setSelectedOrderForAdmin(order);
+    setIsAdminModalOpen(true);
+  };
+
+  const handleOpenDetails = (order: IOrder) => {
+    setSelectedOrderForDetails(order);
+    setIsDetailsModalOpen(true);
   };
 
   return (
@@ -118,9 +119,9 @@ function AdminOrdersClient({ initialOrders = [] }: AdminOrdersClientProps) {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <DashboardHeader title="সার্বিক প্ল্যাটফর্ম অর্ডার ট্র্যাকিং" breadcrumb={breadcrumb} />
+          <DashboardHeader title="সার্বিক প্ল্যাটফর্ম অর্ডার ট্র্যাকিং ও অডিট" breadcrumb={breadcrumb} />
           <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400 mt-1">
-            সমগ্র দেশের কৃষকদের দেওয়া সার্বিক অর্ডারের লাইভ ট্র্যাকিং ও ডেলিভারি স্ট্যাটাস।
+            সমগ্র দেশের কৃষকদের দেওয়া সার্বিক অর্ডারের লাইভ ট্র্যাকিং, ডেলিভারি সমাধান ও অ্যাডমিন নিয়ন্ত্রণ।
           </p>
         </div>
 
@@ -135,6 +136,44 @@ function AdminOrdersClient({ initialOrders = [] }: AdminOrdersClientProps) {
         </Button>
       </div>
 
+      {/* KPI Stats Grid */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5">
+        <div className="p-4 rounded-2xl bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 shadow-2xs">
+          <span className="text-xs text-gray-400 font-medium block">মোট অর্ডার</span>
+          <span className="text-xl font-black text-gray-900 dark:text-white mt-1 block">
+            {stats.total} টি
+          </span>
+        </div>
+
+        <div className="p-4 rounded-2xl bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 shadow-2xs">
+          <span className="text-xs text-amber-600 dark:text-amber-400 font-medium block">নতুন অপেক্ষমান</span>
+          <span className="text-xl font-black text-amber-600 dark:text-amber-400 mt-1 block">
+            {stats.pending} টি
+          </span>
+        </div>
+
+        <div className="p-4 rounded-2xl bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 shadow-2xs">
+          <span className="text-xs text-blue-600 dark:text-blue-400 font-medium block">চলমান ডেলিভারি</span>
+          <span className="text-xl font-black text-blue-600 dark:text-blue-400 mt-1 block">
+            {stats.inTransit} টি
+          </span>
+        </div>
+
+        <div className="p-4 rounded-2xl bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 shadow-2xs">
+          <span className="text-xs text-emerald-600 dark:text-emerald-400 font-medium block">ডেলিভারি সম্পন্ন</span>
+          <span className="text-xl font-black text-emerald-600 dark:text-emerald-400 mt-1 block">
+            {stats.delivered} টি
+          </span>
+        </div>
+
+        <div className="p-4 rounded-2xl bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 shadow-2xs col-span-2 sm:col-span-1">
+          <span className="text-xs text-rose-600 dark:text-rose-400 font-medium block">বাতিল / রিটার্ন / ব্যর্থ</span>
+          <span className="text-xl font-black text-rose-600 dark:text-rose-400 mt-1 block">
+            {stats.issues} টি
+          </span>
+        </div>
+      </div>
+
       {/* Error notification */}
       {error && (
         <div className="p-4 bg-rose-50 dark:bg-rose-950/60 text-rose-800 dark:text-rose-200 border border-rose-200 dark:border-rose-800 rounded-xl text-sm flex items-center gap-2">
@@ -146,20 +185,23 @@ function AdminOrdersClient({ initialOrders = [] }: AdminOrdersClientProps) {
       {/* Filter Tabs & Search Bar */}
       <div className="bg-white dark:bg-gray-800 p-4 rounded-2xl border border-gray-100 dark:border-gray-700/80 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
         {/* Status filters */}
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-1.5 overflow-x-auto">
           {[
             { id: 'all', label: 'সকল অর্ডার' },
-            { id: 'pending', label: 'অপেক্ষমান' },
-            { id: 'confirmed', label: 'নিশ্চিতকৃত' },
-            { id: 'shipped', label: 'কুরিয়ারে' },
-            { id: 'delivered', label: 'ডেলিভার্ড' },
-            { id: 'cancelled', label: 'বাতিল' },
+            { id: 'PENDING', label: 'অপেক্ষমান' },
+            { id: 'CONFIRMED', label: 'নিশ্চিতকৃত' },
+            { id: 'PROCESSING', label: 'প্রস্তুতকরণ' },
+            { id: 'SHIPPED', label: 'কুরিয়ারে' },
+            { id: 'OUT_FOR_DELIVERY', label: 'ডেলিভারির পথে' },
+            { id: 'DELIVERED', label: 'সম্পন্ন' },
+            { id: 'RETURN_REQUESTED', label: 'রিটার্ন অনুরোধ' },
+            { id: 'CANCELLED', label: 'বাতিল' },
           ].map((tab) => (
             <button
               key={tab.id}
               type="button"
               onClick={() => setActiveStatus(tab.id)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer whitespace-nowrap ${
                 activeStatus === tab.id
                   ? 'bg-emerald-600 text-white shadow-2xs'
                   : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'
@@ -171,13 +213,13 @@ function AdminOrdersClient({ initialOrders = [] }: AdminOrdersClientProps) {
         </div>
 
         {/* Live Search */}
-        <div className="relative w-full md:w-72">
+        <div className="relative w-full md:w-80">
           <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="অর্ডার আইডি বা জেলা খুঁজুন..."
+            placeholder="অর্ডার আইডি, ক্রেতা, কুরিয়ার বা ট্র্যাকিং..."
             className="w-full pl-9 pr-3 py-1.5 text-xs bg-gray-50 dark:bg-gray-900/60 border border-gray-200 dark:border-gray-700 rounded-lg focus:outline-hidden focus:ring-1 focus:ring-emerald-500 text-gray-900 dark:text-white"
           />
         </div>
@@ -204,10 +246,10 @@ function AdminOrdersClient({ initialOrders = [] }: AdminOrdersClientProps) {
                   <th className="px-5 py-3.5">অর্ডার আইডি</th>
                   <th className="px-5 py-3.5">ক্রেতা ও জেলা</th>
                   <th className="px-5 py-3.5">অর্ডারকৃত পণ্য</th>
+                  <th className="px-5 py-3.5">কুরিয়ার ও ট্র্যাকিং</th>
                   <th className="px-5 py-3.5">মোট মূল্য</th>
-                  <th className="px-5 py-3.5">পেমেন্ট</th>
                   <th className="px-5 py-3.5">স্ট্যাটাস</th>
-                  <th className="px-5 py-3.5 text-right">তারিখ</th>
+                  <th className="px-5 py-3.5 text-right">পদক্ষেপ</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100 dark:divide-gray-700/60">
@@ -217,6 +259,8 @@ function AdminOrdersClient({ initialOrders = [] }: AdminOrdersClientProps) {
                   const phone = order.customerPhone || order.shippingAddress?.phone || '';
                   const firstItem = order.items?.[0]?.name || 'কৃষি পণ্য';
                   const extraCount = (order.items?.length || 1) - 1;
+                  const courier = order.courierName || order.shipments?.[0]?.courierName;
+                  const tracking = order.trackingNumber || order.shipments?.[0]?.trackingNumber;
 
                   return (
                     <tr
@@ -224,7 +268,10 @@ function AdminOrdersClient({ initialOrders = [] }: AdminOrdersClientProps) {
                       className="hover:bg-gray-50/60 dark:hover:bg-gray-700/30 transition-colors"
                     >
                       <td className="px-5 py-3.5 font-bold text-xs text-gray-900 dark:text-white">
-                        {order.orderNumber || `#${String(order._id).slice(-6).toUpperCase()}`}
+                        <span>{order.orderNumber || `#${String(order._id).slice(-6).toUpperCase()}`}</span>
+                        <span className="block text-[11px] text-gray-400 font-normal mt-0.5">
+                          {formatBengaliDate(order.createdAt)}
+                        </span>
                       </td>
 
                       <td className="px-5 py-3.5">
@@ -252,22 +299,54 @@ function AdminOrdersClient({ initialOrders = [] }: AdminOrdersClientProps) {
                         )}
                       </td>
 
-                      <td className="px-5 py-3.5 font-bold text-xs text-emerald-700 dark:text-emerald-400">
-                        ৳ {formatBengaliNumber(order.totalAmount)}
+                      <td className="px-5 py-3.5 text-xs">
+                        {courier ? (
+                          <div>
+                            <span className="font-semibold text-gray-800 dark:text-gray-200 block">
+                              {courier}
+                            </span>
+                            {tracking && (
+                              <span className="font-mono text-[10px] text-sky-600 dark:text-sky-400 block mt-0.5">
+                                #{tracking}
+                              </span>
+                            )}
+                          </div>
+                        ) : (
+                          <span className="text-gray-400 text-[11px]">কুরিয়ার নেই</span>
+                        )}
                       </td>
 
-                      <td className="px-5 py-3.5 text-xs text-gray-500 capitalize">
-                        {order.paymentMethod === 'cod' ? 'ক্যাশ অন ডেলিভারি' : order.paymentMethod || 'ক্যাশ'}
+                      <td className="px-5 py-3.5 font-bold text-xs text-emerald-700 dark:text-emerald-400">
+                        ৳ {formatBengaliNumber(order.totalAmount)}
+                        <span className="block text-[10px] text-gray-400 font-normal">
+                          {order.paymentMethod === 'cod' ? 'ক্যাশ অন ডেলিভারি' : 'ক্যাশ'}
+                        </span>
                       </td>
 
                       <td className="px-5 py-3.5">
-                        {renderStatusBadge(order.status)}
+                        <OrderStatusBadge status={order.status} size="sm" />
                       </td>
 
-                      <td className="px-5 py-3.5 text-right text-xs text-gray-400 whitespace-nowrap">
-                        <div className="flex items-center justify-end gap-1">
-                          <Calendar size={12} className="text-gray-400 shrink-0" />
-                          <span>{formatBengaliDate(order.createdAt)}</span>
+                      <td className="px-5 py-3.5 text-right whitespace-nowrap">
+                        <div className="flex items-center justify-end gap-1.5">
+                          <Button
+                            type="button"
+                            onClick={() => handleOpenAdminModal(order)}
+                            className="px-3 py-1.5 bg-purple-700 hover:bg-purple-800 text-white rounded-lg text-xs font-semibold transition cursor-pointer shadow-2xs flex items-center gap-1.5"
+                          >
+                            <Shield size={12} />
+                            <span>নিয়ন্ত্রণ</span>
+                          </Button>
+
+                          <Button
+                            type="button"
+                            variant="secondary"
+                            onClick={() => handleOpenDetails(order)}
+                            className="px-2.5 py-1.5 text-xs cursor-pointer"
+                            title="সম্পূর্ণ বিবরণ দেখুন"
+                          >
+                            <Eye size={13} />
+                          </Button>
                         </div>
                       </td>
                     </tr>
@@ -278,6 +357,26 @@ function AdminOrdersClient({ initialOrders = [] }: AdminOrdersClientProps) {
           </div>
         )}
       </div>
+
+      {/* Admin Order Management & Override Modal */}
+      <AdminOrderManagementModal
+        isOpen={isAdminModalOpen}
+        onClose={() => setIsAdminModalOpen(false)}
+        order={selectedOrderForAdmin}
+        onSuccess={() => {
+          loadOrders();
+        }}
+      />
+
+      {/* General Order Inspection Modal */}
+      <OrderDetailsModal
+        isOpen={isDetailsModalOpen}
+        onClose={() => setIsDetailsModalOpen(false)}
+        order={selectedOrderForDetails}
+        onOrderUpdated={loadOrders}
+        canCancel={false}
+        canReturn={false}
+      />
     </div>
   );
 }

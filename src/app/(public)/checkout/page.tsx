@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 export default function CheckoutPage() {
   return (
     <div className="bg-white dark:bg-gray-900 min-h-screen">
-      <main className="container mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 max-w-6xl">
+      <main className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
         {/* Minimalist Header */}
         <header className="mb-8">
           <span className="inline-flex items-center px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 text-xs font-semibold mb-3 border border-emerald-100 dark:border-emerald-900">

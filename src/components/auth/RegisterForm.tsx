@@ -47,8 +47,8 @@ export default function RegisterForm() {
   return (
     <div>
       {serverError && (
-        <div className="mb-6 p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm flex items-start gap-3 animate-in fade-in duration-200">
-          <AlertCircle className="w-5 h-5 shrink-0 mt-0.5 text-red-600" />
+        <div className="mb-6 p-4 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 text-red-700 dark:text-red-300 text-sm flex items-start gap-3 animate-in fade-in duration-200">
+          <AlertCircle className="w-5 h-5 shrink-0 mt-0.5 text-red-600 dark:text-red-400" />
           <span>{serverError}</span>
         </div>
       )}
@@ -150,11 +150,11 @@ export default function RegisterForm() {
         </Button>
       </form>
 
-      <div className="mt-8 text-center text-sm text-gray-600">
+      <div className="mt-8 text-center text-sm text-gray-600 dark:text-gray-400">
         ইতিমধ্যে একটি অ্যাকাউন্ট আছে?{" "}
         <Link
           href="/login"
-          className="font-bold text-green-700 hover:underline"
+          className="font-bold text-green-700 dark:text-green-400 hover:underline"
         >
           লগইন করুন
         </Link>

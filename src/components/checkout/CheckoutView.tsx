@@ -156,6 +156,7 @@ export function CheckoutView() {
       }
     } catch (err: any) {
       console.error("Order submission error:", err);
+      console.log(err);
       setErrorMessage(err.message || "অর্ডার সম্পন্ন করা সম্ভব হয়নি, পুনরায় চেষ্টা করুন।");
     } finally {
       setIsSubmitting(false);
@@ -163,7 +164,7 @@ export function CheckoutView() {
   };
 
   const inputBaseClasses =
-    "w-full rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-850 px-4 py-3 text-sm text-gray-900 dark:text-gray-100 placeholder:text-gray-400 dark:placeholder:text-gray-500 focus:border-emerald-600 dark:focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none transition-all";
+    "w-full rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 px-4 py-3 text-sm text-gray-900 dark:text-gray-100 placeholder:text-gray-400 dark:placeholder:text-gray-500 focus:border-emerald-600 dark:focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none transition-all";
 
   // 1. Order Success State
   if (isOrdered) {
@@ -211,7 +212,7 @@ export function CheckoutView() {
 
           <div className="mt-8 flex flex-col sm:flex-row gap-3">
             <Link
-              href="/dashboard/farmer/orders"
+              href={confirmedOrder?._id ? `/dashboard/farmer/orders/${confirmedOrder._id}` : '/dashboard/farmer/orders'}
               className="flex-1 inline-flex items-center justify-center gap-2 bg-emerald-700 hover:bg-emerald-800 dark:bg-emerald-600 dark:hover:bg-emerald-700 text-white py-3 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer"
             >
               <Truck className="w-4 h-4" />

@@ -17,6 +17,7 @@ import { Button } from "@/components/ui/Button";
 import {
   NAV_ITEMS,
   getRoleNameInBangla,
+  formatShortName,
   SITE_HOTLINE,
 } from "@/constants/navigation";
 import { getFileUrl } from "@/lib/api/auth";
@@ -115,9 +116,9 @@ export default function NavbarMobileMenu() {
         onClick={toggle}
         aria-label={isOpen ? "মেন্যু বন্ধ করুন" : "মেন্যু খুলুন"}
         aria-expanded={isOpen}
-        className="p-2 rounded-xl text-gray-700 hover:text-emerald-700 hover:bg-emerald-50 transition border border-gray-200/80 cursor-pointer"
+        className="p-2 rounded-xl text-gray-700 dark:text-gray-200 hover:text-emerald-700 dark:hover:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-gray-800 transition border border-gray-200/80 dark:border-gray-700 cursor-pointer"
       >
-        {isOpen ? <X className="w-6 h-6 text-red-600" /> : <Menu className="w-6 h-6" />}
+        {isOpen ? <X className="w-6 h-6 text-red-600 dark:text-red-400" /> : <Menu className="w-6 h-6" />}
       </button>
 
       {/* Portalled Dropdown to escape ancestor stacking contexts/backdrop-filter */}
@@ -135,7 +136,7 @@ export default function NavbarMobileMenu() {
 
           {/* Dropdown panel */}
           <div
-            className="navbar-mobile-scroll-panel relative z-10 w-full bg-white border-b border-gray-200 shadow-2xl flex flex-col min-h-0 overflow-y-auto overscroll-contain transition-all"
+            className="navbar-mobile-scroll-panel relative z-10 w-full bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-800 shadow-2xl flex flex-col min-h-0 overflow-y-auto overscroll-contain transition-all"
             style={{
               maxHeight: `calc(100dvh - ${topOffset}px)`,
               WebkitOverflowScrolling: "touch",
@@ -164,7 +165,7 @@ export default function NavbarMobileMenu() {
                     </div>
                     <div className="min-w-0">
                       <p className="font-bold text-sm text-gray-900 truncate">
-                        {user.name}
+                        {formatShortName(user.name)}
                       </p>
                       <span className="text-[11px] font-semibold text-emerald-700">
                         {getRoleNameInBangla(user.role)}
@@ -193,6 +194,8 @@ export default function NavbarMobileMenu() {
                       ? pathname === "/"
                       : pathname.startsWith(item.href);
 
+                  const hasAiBadge = item.isAi || item.title.startsWith("AI ");
+
                   return (
                     <Link
                       key={item.href}
@@ -200,13 +203,22 @@ export default function NavbarMobileMenu() {
                       onClick={close}
                       className={`flex items-center justify-between px-3.5 py-2.5 text-sm transition ${
                         isActive
-                          ? "text-green-600 font-bold"
-                          : "text-gray-700 font-medium hover:text-green-600"
+                          ? "text-emerald-600 dark:text-emerald-400 font-bold"
+                          : "text-gray-700 dark:text-gray-200 font-medium hover:text-emerald-600 dark:hover:text-emerald-400"
                       }`}
                     >
                       <div className="flex items-center gap-3">
                         <Icon className={`w-4 h-4 ${isActive ? "text-green-600" : "text-gray-400"}`} />
-                        <span>{item.title}</span>
+                        {hasAiBadge ? (
+                          <span className="inline-flex items-center gap-1.5">
+                            <span className="text-[10px] font-extrabold uppercase px-1.5 py-0.5 rounded-md bg-linear-to-r from-emerald-600 to-green-600 text-white tracking-wider shadow-xs leading-none">
+                              AI
+                            </span>
+                            <span>{item.title.replace(/^AI\s+/, "")}</span>
+                          </span>
+                        ) : (
+                          <span>{item.title}</span>
+                        )}
                       </div>
 
                       {item.badge && (

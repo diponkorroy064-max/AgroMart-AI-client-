@@ -17,10 +17,14 @@ import {
   Phone,
   AlertCircle,
   X,
+  ExternalLink,
 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { IOrder } from '@/types/Order';
-import { getSellerOrders, updateOrderStatus } from '@/lib/api/order';
+import { getSellerOrders } from '@/lib/api/order';
+import OrderStatusBadge from '@/components/orders/OrderStatusBadge';
+import SellerTrackingModal from '@/components/orders/SellerTrackingModal';
+import OrderDetailsModal from '@/components/orders/OrderDetailsModal';
 
 const formatBengaliDate = (dateInput?: string | Date) => {
   if (!dateInput) return 'তারিখ অনুপলব্ধ';
@@ -51,13 +55,15 @@ export default function SellerOrdersClient({ initialOrders }: SellerOrdersClient
   const [orders, setOrders] = useState<IOrder[]>(initialOrders);
   const [loading, setLoading] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
-  const [activeTab, setActiveTab] = useState<'all' | 'pending' | 'confirmed' | 'shipped' | 'delivered' | 'cancelled'>('all');
+  const [activeTab, setActiveTab] = useState<string>('all');
   const [searchTerm, setSearchTerm] = useState('');
   const [notification, setNotification] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
 
-  const [selectedOrder, setSelectedOrder] = useState<IOrder | null>(null);
-  const [selectedStatus, setSelectedStatus] = useState<IOrder['status']>('pending');
-  const [updatingStatus, setUpdatingStatus] = useState(false);
+  const [selectedOrderForTracking, setSelectedOrderForTracking] = useState<IOrder | null>(null);
+  const [isTrackingModalOpen, setIsTrackingModalOpen] = useState(false);
+
+  const [selectedOrderForDetails, setSelectedOrderForDetails] = useState<IOrder | null>(null);
+  const [isDetailsModalOpen, setIsDetailsModalOpen] = useState(false);
 
   const showNotification = (type: 'success' | 'error', message: string) => {
     setNotification({ type, message });
@@ -65,12 +71,6 @@ export default function SellerOrdersClient({ initialOrders }: SellerOrdersClient
       setNotification(null);
     }, 4000);
   };
-
-  useEffect(() => {
-    if (token && initialOrders.length === 0) {
-      loadOrders(true);
-    }
-  }, [token]);
 
   const loadOrders = useCallback(async (isSilent = false) => {
     try {
@@ -86,49 +86,54 @@ export default function SellerOrdersClient({ initialOrders }: SellerOrdersClient
     }
   }, [token]);
 
+  useEffect(() => {
+    if (token && initialOrders.length === 0) {
+      loadOrders(true);
+    }
+  }, [token, initialOrders.length, loadOrders]);
+
   const handleManualRefresh = () => {
     setRefreshing(true);
     loadOrders(true);
   };
 
-  const handleOpenStatusModal = (order: IOrder) => {
-    setSelectedOrder(order);
-    setSelectedStatus(order.status || 'pending');
+  const handleOpenTracking = (order: IOrder) => {
+    setSelectedOrderForTracking(order);
+    setIsTrackingModalOpen(true);
   };
 
-  const handleSaveStatus = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!selectedOrder) return;
-
-    try {
-      setUpdatingStatus(true);
-      await updateOrderStatus(String(selectedOrder._id), selectedStatus, token || undefined);
-      showNotification('success', 'অর্ডারের স্ট্যাটাস সফলভাবে আপডেট করা হয়েছে');
-      setSelectedOrder(null);
-      loadOrders(true);
-    } catch (err: any) {
-      console.error('Update order status error:', err);
-      showNotification('error', err?.message || 'স্ট্যাটাস আপডেট করতে সমস্যা হয়েছে');
-    } finally {
-      setUpdatingStatus(false);
-    }
+  const handleOpenDetails = (order: IOrder) => {
+    setSelectedOrderForDetails(order);
+    setIsDetailsModalOpen(true);
   };
 
   const filteredOrders = orders.filter((order) => {
-    if (activeTab !== 'all' && order.status !== activeTab) {
+    const norm = (order.status || 'PENDING').toUpperCase();
+
+    if (activeTab === 'pending' && norm !== 'PENDING') return false;
+    if (activeTab === 'confirmed' && norm !== 'CONFIRMED') return false;
+    if (activeTab === 'processing' && norm !== 'PROCESSING' && norm !== 'PACKED') return false;
+    if (activeTab === 'shipped' && norm !== 'SHIPPED' && norm !== 'OUT_FOR_DELIVERY') return false;
+    if (activeTab === 'delivered' && norm !== 'DELIVERED') return false;
+    if (activeTab === 'issues' && !['CANCELLED', 'DELIVERY_FAILED', 'RETURN_REQUESTED', 'RETURNED'].includes(norm))
       return false;
-    }
+
     if (searchTerm.trim()) {
       const q = searchTerm.toLowerCase();
       const orderNum = (order.orderNumber || '').toLowerCase();
       const customerName = (order.customerName || order.shippingAddress?.name || '').toLowerCase();
       const phone = (order.customerPhone || order.shippingAddress?.phone || '').toLowerCase();
       const district = (order.shippingAddress?.district || '').toLowerCase();
+      const tracking = (order.trackingNumber || order.sellerShipment?.trackingNumber || '').toLowerCase();
+      const courier = (order.courierName || order.sellerShipment?.courierName || '').toLowerCase();
+
       return (
         orderNum.includes(q) ||
         customerName.includes(q) ||
         phone.includes(q) ||
-        district.includes(q)
+        district.includes(q) ||
+        tracking.includes(q) ||
+        courier.includes(q)
       );
     }
     return true;
@@ -136,52 +141,21 @@ export default function SellerOrdersClient({ initialOrders }: SellerOrdersClient
 
   const counts = {
     total: orders.length,
-    pending: orders.filter((o) => o.status === 'pending').length,
-    confirmed: orders.filter((o) => o.status === 'confirmed').length,
-    shipped: orders.filter((o) => o.status === 'shipped').length,
-    delivered: orders.filter((o) => o.status === 'delivered').length,
-    cancelled: orders.filter((o) => o.status === 'cancelled').length,
-  };
-
-  const renderOrderStatusBadge = (status: string) => {
-    switch (status) {
-      case 'delivered':
-        return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
-            <CheckCircle2 size={13} className="text-emerald-600 dark:text-emerald-400" />
-            ডেলিভারি সম্পন্ন
-          </span>
-        );
-      case 'shipped':
-        return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 dark:bg-blue-950/50 dark:text-blue-400 border border-blue-200 dark:border-blue-800">
-            <Truck size={13} className="text-blue-600 dark:text-blue-400" />
-            কুরিয়ারে হস্তান্তর
-          </span>
-        );
-      case 'confirmed':
-        return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-purple-50 text-purple-700 dark:bg-purple-950/50 dark:text-purple-400 border border-purple-200 dark:border-purple-800">
-            <Package size={13} className="text-purple-600 dark:text-purple-400" />
-            প্যাকেজিং ও নিশ্চিত
-          </span>
-        );
-      case 'cancelled':
-        return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 dark:bg-rose-950/50 dark:text-rose-400 border border-rose-200 dark:border-rose-800">
-            <XCircle size={13} className="text-rose-600 dark:text-rose-400" />
-            বাতিলকৃত
-          </span>
-        );
-      case 'pending':
-      default:
-        return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 dark:bg-amber-950/50 dark:text-amber-400 border border-amber-200 dark:border-amber-800">
-            <Clock size={13} className="text-amber-600 dark:text-amber-400" />
-            নতুন অর্ডার
-          </span>
-        );
-    }
+    pending: orders.filter((o) => (o.status || '').toUpperCase() === 'PENDING').length,
+    confirmed: orders.filter((o) => (o.status || '').toUpperCase() === 'CONFIRMED').length,
+    processing: orders.filter((o) => {
+      const s = (o.status || '').toUpperCase();
+      return s === 'PROCESSING' || s === 'PACKED';
+    }).length,
+    shipped: orders.filter((o) => {
+      const s = (o.status || '').toUpperCase();
+      return s === 'SHIPPED' || s === 'OUT_FOR_DELIVERY';
+    }).length,
+    delivered: orders.filter((o) => (o.status || '').toUpperCase() === 'DELIVERED').length,
+    issues: orders.filter((o) => {
+      const s = (o.status || '').toUpperCase();
+      return ['CANCELLED', 'DELIVERY_FAILED', 'RETURN_REQUESTED', 'RETURNED'].includes(s);
+    }).length,
   };
 
   return (
@@ -189,7 +163,7 @@ export default function SellerOrdersClient({ initialOrders }: SellerOrdersClient
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400">
-            কৃষকদের অর্ডার প্রসেসিং করুন, প্যাকেজিং সম্পন্ন হলে কুরিয়ারে হস্তান্তর ও স্ট্যাটাস আপডেট করুন।
+            কৃষকদের অর্ডার প্রস্তুত করুন, কুরিয়ার ও ট্র্যাকিং তথ্য যুক্ত করুন এবং লাইভ ডেলিভারি পরিচালনা করুন।
           </p>
         </div>
 
@@ -240,7 +214,7 @@ export default function SellerOrdersClient({ initialOrders }: SellerOrdersClient
         </div>
       )}
 
-      {/* Counters */}
+      {/* KPI Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
         <div className="bg-white dark:bg-gray-800 p-4 rounded-xl border border-gray-100 dark:border-gray-700/80 shadow-xs">
           <div className="flex items-center justify-between">
@@ -254,7 +228,7 @@ export default function SellerOrdersClient({ initialOrders }: SellerOrdersClient
 
         <div className="bg-white dark:bg-gray-800 p-4 rounded-xl border border-gray-100 dark:border-gray-700/80 shadow-xs">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-amber-600 dark:text-amber-400">নতুন অপেক্ষমান অর্ডার</span>
+            <span className="text-xs font-medium text-amber-600 dark:text-amber-400">নতুন অপেক্ষমান</span>
             <Clock size={18} className="text-amber-500" />
           </div>
           <p className="mt-2 text-2xl font-bold text-amber-600 dark:text-amber-400">
@@ -264,11 +238,11 @@ export default function SellerOrdersClient({ initialOrders }: SellerOrdersClient
 
         <div className="bg-white dark:bg-gray-800 p-4 rounded-xl border border-gray-100 dark:border-gray-700/80 shadow-xs">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-blue-600 dark:text-blue-400">কুরিয়ার ও প্রসেসিং</span>
+            <span className="text-xs font-medium text-blue-600 dark:text-blue-400">শিপমেন্ট ও ইন ট্রানজিট</span>
             <Truck size={18} className="text-blue-500" />
           </div>
           <p className="mt-2 text-2xl font-bold text-blue-600 dark:text-blue-400">
-            {loading ? '...' : counts.confirmed + counts.shipped}
+            {loading ? '...' : counts.processing + counts.shipped}
           </p>
         </div>
 
@@ -286,84 +260,35 @@ export default function SellerOrdersClient({ initialOrders }: SellerOrdersClient
       {/* Tabs & Search */}
       <div className="bg-white dark:bg-gray-800 p-4 rounded-2xl border border-gray-100 dark:border-gray-700/80 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex flex-wrap items-center gap-1.5 overflow-x-auto">
-          <button
-            type="button"
-            onClick={() => setActiveTab('all')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
-              activeTab === 'all'
-                ? 'bg-emerald-600 text-white'
-                : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700/60'
-            }`}
-          >
-            সকল অর্ডার ({counts.total})
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab('pending')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
-              activeTab === 'pending'
-                ? 'bg-amber-600 text-white'
-                : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700/60'
-            }`}
-          >
-            নতুন ({counts.pending})
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab('confirmed')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
-              activeTab === 'confirmed'
-                ? 'bg-purple-600 text-white'
-                : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700/60'
-            }`}
-          >
-            প্যাকেজিং ({counts.confirmed})
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab('shipped')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
-              activeTab === 'shipped'
-                ? 'bg-blue-600 text-white'
-                : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700/60'
-            }`}
-          >
-            কুরিয়ারে ({counts.shipped})
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab('delivered')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
-              activeTab === 'delivered'
-                ? 'bg-emerald-700 text-white'
-                : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700/60'
-            }`}
-          >
-            সম্পন্ন ({counts.delivered})
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab('cancelled')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
-              activeTab === 'cancelled'
-                ? 'bg-rose-600 text-white'
-                : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700/60'
-            }`}
-          >
-            বাতিল ({counts.cancelled})
-          </button>
+          {[
+            { id: 'all', label: `সকল (${counts.total})` },
+            { id: 'pending', label: `নতুন (${counts.pending})` },
+            { id: 'confirmed', label: `নিশ্চিত (${counts.confirmed})` },
+            { id: 'processing', label: `প্যাকেজিং (${counts.processing})` },
+            { id: 'shipped', label: `কুরিয়ারে (${counts.shipped})` },
+            { id: 'delivered', label: `সম্পন্ন (${counts.delivered})` },
+            { id: 'issues', label: `বাতিল/ফেরত (${counts.issues})` },
+          ].map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setActiveTab(tab.id)}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer whitespace-nowrap ${
+                activeTab === tab.id
+                  ? 'bg-emerald-600 text-white shadow-xs'
+                  : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700/60'
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
         </div>
 
         <div className="relative min-w-60 max-w-sm">
           <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
           <input
             type="text"
-            placeholder="অর্ডার নং, ক্রেতার নাম বা ফোন..."
+            placeholder="অর্ডার নং, ক্রেতা, কুরিয়ার বা ট্র্যাকিং..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="w-full pl-9 pr-3 py-1.5 text-xs rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50/50 dark:bg-gray-900 text-gray-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-emerald-500"
@@ -399,7 +324,7 @@ export default function SellerOrdersClient({ initialOrders }: SellerOrdersClient
                   <th className="px-4 py-3.5">ক্রেতা (কৃষক)</th>
                   <th className="px-4 py-3.5">গন্তব্য ও ঠিকানা</th>
                   <th className="px-4 py-3.5">আইটেম তালিকা</th>
-                  <th className="px-4 py-3.5">মোট মূল্য</th>
+                  <th className="px-4 py-3.5">কুরিয়ার ও ট্র্যাকিং</th>
                   <th className="px-4 py-3.5">স্ট্যাটাস</th>
                   <th className="px-4 py-3.5 text-right">পদক্ষেপ</th>
                 </tr>
@@ -410,6 +335,8 @@ export default function SellerOrdersClient({ initialOrders }: SellerOrdersClient
                   const customerPhone = order.customerPhone || order.shippingAddress?.phone || '';
                   const district = order.shippingAddress?.district || order.shippingAddress?.city || 'বাংলাদেশ';
                   const address = order.shippingAddress?.address || '';
+                  const courier = order.sellerShipment?.courierName || order.courierName;
+                  const tracking = order.sellerShipment?.trackingNumber || order.trackingNumber;
 
                   return (
                     <tr
@@ -443,7 +370,7 @@ export default function SellerOrdersClient({ initialOrders }: SellerOrdersClient
                           <span>{district}</span>
                         </p>
                         {address && (
-                          <p className="text-[11px] text-gray-400 truncate max-w-45 mt-0.5" title={address}>
+                          <p className="text-[11px] text-gray-400 truncate max-w-40 mt-0.5" title={address}>
                             {address}
                           </p>
                         )}
@@ -452,7 +379,7 @@ export default function SellerOrdersClient({ initialOrders }: SellerOrdersClient
                       <td className="px-4 py-3.5 text-xs">
                         <div className="space-y-1">
                           {order.items?.map((item, idx) => (
-                            <div key={idx} className="flex items-center gap-2">
+                            <div key={idx} className="flex items-center gap-1.5">
                               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
                               <span className="text-gray-800 dark:text-gray-200 line-clamp-1">
                                 {item.name} × {item.quantity} টি
@@ -462,25 +389,48 @@ export default function SellerOrdersClient({ initialOrders }: SellerOrdersClient
                         </div>
                       </td>
 
-                      <td className="px-4 py-3.5 font-bold text-emerald-700 dark:text-emerald-400">
-                        ৳ {formatBengaliNumber(order.totalAmount)}
-                        <span className="block text-[10px] text-gray-400 font-normal">
-                          {order.paymentMethod === 'cod' ? 'ক্যাশ অন ডেলিভারি' : 'অনলাইন পেইড'}
-                        </span>
+                      <td className="px-4 py-3.5 text-xs">
+                        {courier ? (
+                          <div>
+                            <span className="font-semibold text-gray-800 dark:text-gray-200 block">
+                              {courier}
+                            </span>
+                            {tracking && (
+                              <span className="font-mono text-[10px] text-sky-600 dark:text-sky-400 block mt-0.5">
+                                #{tracking}
+                              </span>
+                            )}
+                          </div>
+                        ) : (
+                          <span className="text-gray-400 text-[11px]">কুরিয়ার নির্ধারিত হয়নি</span>
+                        )}
                       </td>
 
                       <td className="px-4 py-3.5">
-                        {renderOrderStatusBadge(order.status)}
+                        <OrderStatusBadge status={order.status} size="sm" />
                       </td>
 
-                      <td className="px-4 py-3.5 text-right">
-                        <button
-                          type="button"
-                          onClick={() => handleOpenStatusModal(order)}
-                          className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold transition cursor-pointer shadow-2xs"
-                        >
-                          স্ট্যাটাস পরিবর্তন
-                        </button>
+                      <td className="px-4 py-3.5 text-right whitespace-nowrap">
+                        <div className="flex items-center justify-end gap-1.5">
+                          <Button
+                            type="button"
+                            onClick={() => handleOpenTracking(order)}
+                            className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold transition cursor-pointer shadow-2xs flex items-center gap-1.5"
+                          >
+                            <Truck size={13} />
+                            <span>শিপমেন্ট পরিচালনা</span>
+                          </Button>
+
+                          <Button
+                            type="button"
+                            variant="secondary"
+                            onClick={() => handleOpenDetails(order)}
+                            className="px-2.5 py-1.5 text-xs cursor-pointer"
+                            title="বিস্তারিত দেখুন"
+                          >
+                            <ExternalLink size={13} />
+                          </Button>
+                        </div>
                       </td>
                     </tr>
                   );
@@ -491,99 +441,26 @@ export default function SellerOrdersClient({ initialOrders }: SellerOrdersClient
         )}
       </div>
 
-      {/* Status Modal */}
-      {selectedOrder && (
-        <div
-          className="fixed inset-0 z-100 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs overflow-y-auto"
-          onClick={(e) => {
-            if (e.target === e.currentTarget && !updatingStatus) {
-              setSelectedOrder(null);
-            }
-          }}
-          role="dialog"
-          aria-modal="true"
-        >
-          <div className="bg-white dark:bg-gray-800 rounded-2xl w-full max-w-md shadow-2xl border border-gray-100 dark:border-gray-700 overflow-hidden my-auto animate-in fade-in zoom-in-95 duration-200">
-            <div className="px-6 py-4 border-b border-gray-100 dark:border-gray-700 flex items-center justify-between">
-              <div>
-                <h3 className="font-bold text-base text-gray-900 dark:text-white">
-                  অর্ডার স্ট্যাটাস আপডেট
-                </h3>
-                <p className="text-xs text-gray-400 mt-0.5">
-                  অর্ডার নং: {selectedOrder.orderNumber || String(selectedOrder._id).slice(-8)}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setSelectedOrder(null)}
-                disabled={updatingStatus}
-                className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition cursor-pointer"
-              >
-                <X size={18} />
-              </button>
-            </div>
+      {/* Seller Tracking & Status Update Modal */}
+      <SellerTrackingModal
+        isOpen={isTrackingModalOpen}
+        onClose={() => setIsTrackingModalOpen(false)}
+        order={selectedOrderForTracking}
+        onSuccess={() => {
+          showNotification('success', 'শিপমেন্ট ও অর্ডার স্ট্যাটাস সফলভাবে আপডেট করা হয়েছে');
+          loadOrders(true);
+        }}
+      />
 
-            <form onSubmit={handleSaveStatus} className="p-6 space-y-4">
-              <div>
-                <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
-                  বর্তমান স্ট্যাটাস নির্বাচন করুন
-                </label>
-                <select
-                  value={selectedStatus}
-                  onChange={(e) => setSelectedStatus(e.target.value as any)}
-                  className="w-full px-3 py-2 text-sm rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-emerald-500"
-                >
-                  <option value="pending">অপেক্ষমান (নতুন অর্ডার)</option>
-                  <option value="confirmed">নিশ্চিতকরণ / প্যাকেজিং চলছে</option>
-                  <option value="shipped">কুরিয়ারে হস্তান্তর (ইন ট্রানজিট)</option>
-                  <option value="delivered">ডেলিভারি সম্পন্ন</option>
-                  <option value="cancelled">অর্ডার বাতিল</option>
-                </select>
-              </div>
-
-              <div className="p-3.5 rounded-xl bg-gray-50 dark:bg-gray-900/50 border border-gray-100 dark:border-gray-700 text-xs space-y-2">
-                <div className="flex justify-between">
-                  <span className="text-gray-500">ক্রেতার নাম:</span>
-                  <span className="font-semibold text-gray-900 dark:text-white">
-                    {selectedOrder.customerName || selectedOrder.shippingAddress?.name}
-                  </span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-gray-500">ফোন নম্বর:</span>
-                  <span className="font-semibold text-gray-900 dark:text-white">
-                    {selectedOrder.customerPhone || selectedOrder.shippingAddress?.phone}
-                  </span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-gray-500">মোট মূল্য:</span>
-                  <span className="font-bold text-emerald-600 dark:text-emerald-400">
-                    ৳ {formatBengaliNumber(selectedOrder.totalAmount)}
-                  </span>
-                </div>
-              </div>
-
-              <div className="pt-2 flex items-center justify-end gap-2">
-                <Button
-                  type="button"
-                  variant="secondary"
-                  onClick={() => setSelectedOrder(null)}
-                  disabled={updatingStatus}
-                  className="text-xs px-4 py-2 cursor-pointer"
-                >
-                  বাতিল
-                </Button>
-                <Button
-                  type="submit"
-                  disabled={updatingStatus}
-                  className="text-xs px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-medium rounded-lg cursor-pointer"
-                >
-                  {updatingStatus ? 'সংরক্ষণ হচ্ছে...' : 'স্ট্যাটাস আপডেট করুন'}
-                </Button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
+      {/* Full Order Inspection Modal */}
+      <OrderDetailsModal
+        isOpen={isDetailsModalOpen}
+        onClose={() => setIsDetailsModalOpen(false)}
+        order={selectedOrderForDetails}
+        onOrderUpdated={() => loadOrders(true)}
+        canCancel={false}
+        canReturn={false}
+      />
     </div>
   );
 }

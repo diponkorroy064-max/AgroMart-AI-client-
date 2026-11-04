@@ -40,7 +40,7 @@ export function CartView() {
 
   if (cartItems.length === 0) {
     return (
-      <div className="max-w-md mx-auto text-center py-16 sm:py-24">
+      <div className="max-w-md mx-auto text-center py-6 md:py-10">
         <div className="w-20 h-20 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 border border-emerald-100 dark:border-emerald-900/60 flex items-center justify-center mx-auto mb-6 shadow-2xs">
           <ShoppingBag className="w-10 h-10" />
         </div>

@@ -39,9 +39,8 @@ function SectionHeader({
 }: SectionHeaderProps) {
   return (
     <div
-      className={`max-w-4xl sm:max-w-5xl ${
-        centered ? "mx-auto text-center" : "text-left"
-      }`}
+      className={`max-w-4xl sm:max-w-5xl ${centered ? "mx-auto text-center" : "text-left"
+        }`}
     >
       {badge && (
         <span className="inline-flex items-center px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 text-xs font-semibold mb-3 border border-emerald-200/60 dark:border-emerald-800/60">
@@ -65,7 +64,7 @@ export default function AboutPage() {
     <div className="bg-white dark:bg-gray-950 text-gray-900 dark:text-gray-100 min-h-screen">
       <main className="overflow-hidden">
         {/* 1. Hero Section */}
-        <section className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-12 pb-14 sm:pt-16 sm:pb-20 text-center">
+        <section className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-12 pb-14 sm:pt-16 sm:pb-20 text-center border-b border-gray-200 dark:border-gray-800">
           <div className="w-full max-w-5xl sm:max-w-6xl mx-auto">
             <span className="inline-flex items-center px-3.5 py-1.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 text-xs font-semibold mb-4 border border-emerald-200/80 dark:border-emerald-800/80 shadow-2xs">
               🌾 {aboutHeroData.badge}
@@ -97,7 +96,7 @@ export default function AboutPage() {
         </section>
 
         {/* 2. Core Pillars: Farmers, Sellers & AI Assistant */}
-        <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-16 border-t border-gray-100 dark:border-gray-900">
+        <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-16 border-b border-gray-200 dark:border-gray-800">
           <SectionHeader
             badge="অ্যাগ্রোমার্ট ইকোসিস্টেম"
             title="কৃষক, সেলার ও এআই-এর সমন্বিত মার্কেটপ্লেস"
@@ -163,7 +162,7 @@ export default function AboutPage() {
         </section>
 
         {/* 3. Comprehensive Product Offerings & Machinery */}
-        <section className="bg-gray-50/80 dark:bg-gray-900/50 py-16 sm:py-20 border-y border-gray-100 dark:border-gray-900">
+        <section className="bg-gray-50/80 dark:bg-gray-900/50 py-16 sm:py-20 border-b border-gray-200 dark:border-gray-800">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <SectionHeader
               badge="পণ্য সম্ভার"
@@ -216,7 +215,7 @@ export default function AboutPage() {
         </section>
 
         {/* 4. AI Assistant Workflow: How It Works */}
-        <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
+        <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-16 sm:py-24 border-b border-gray-200 dark:border-gray-800">
           <SectionHeader
             badge="স্মার্ট প্রযুক্তি"
             title="কীভাবে কাজ করে AgroMart AI অ্যাসিস্ট্যান্ট?"
@@ -246,7 +245,7 @@ export default function AboutPage() {
         </section>
 
         {/* 5. Trust, Authenticity & Commitments */}
-        <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-16 border-t border-gray-100 dark:border-gray-900">
+        <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-16 border-b border-gray-200 dark:border-gray-800">
           <SectionHeader
             badge="আমাদের অঙ্গীকার"
             title="কৃষক ও সেলারদের প্রতি আমাদের প্রতিশ্রুতি"
@@ -277,52 +276,58 @@ export default function AboutPage() {
         </section>
 
         {/* 6. Impact Statistics Strip */}
-        <section className="bg-emerald-900 text-white py-14 sm:py-16 rounded-3xl mx-4 my-10 shadow-md">
-          <div className="mx-auto max-w-7xl px-6 lg:px-8">
-            <div className="grid grid-cols-2 lg:grid-cols-5 gap-8 text-center">
-              {aboutStatisticsData.map((stat, idx) => (
-                <div
-                  key={idx}
-                  className={
-                    idx === aboutStatisticsData.length - 1
-                      ? "col-span-2 lg:col-span-1"
-                      : ""
-                  }
-                >
-                  <h3 className="text-3xl sm:text-4xl font-black text-amber-300">
-                    {stat.value}
-                  </h3>
-                  <p className="mt-1.5 text-xs sm:text-sm text-emerald-100 font-medium">
-                    {stat.label}
-                  </p>
-                </div>
-              ))}
+        <section className="py-8 sm:py-12 border-b border-gray-200 dark:border-gray-800">
+          <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="bg-emerald-900 text-white py-14 sm:py-16 rounded-3xl shadow-md px-6 sm:px-8 lg:px-12">
+              <div className="grid grid-cols-2 lg:grid-cols-5 gap-8 text-center">
+                {aboutStatisticsData.map((stat, idx) => (
+                  <div
+                    key={idx}
+                    className={
+                      idx === aboutStatisticsData.length - 1
+                        ? "col-span-2 lg:col-span-1"
+                        : ""
+                    }
+                  >
+                    <h3 className="text-3xl sm:text-4xl font-black text-amber-300">
+                      {stat.value}
+                    </h3>
+                    <p className="mt-1.5 text-xs sm:text-sm text-emerald-100 font-medium">
+                      {stat.label}
+                    </p>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         </section>
 
         {/* 7. Call To Action (CTA) Section */}
-        <section className="bg-linear-to-r from-emerald-900 via-emerald-800 to-green-900 py-16 sm:py-20 text-center text-white rounded-3xl mx-4 mb-16 shadow-lg">
-          <div className="mx-auto max-w-3xl px-6">
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-white leading-tight">
-              {aboutCtaData.title}
-            </h2>
-            <p className="mt-4 text-emerald-100 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed">
-              {aboutCtaData.subtitle}
-            </p>
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
-              <Link
-                href={aboutCtaData.primaryCta.href}
-                className="inline-flex items-center justify-center px-8 py-3.5 rounded-full bg-white text-emerald-950 hover:bg-emerald-50 font-bold text-sm sm:text-base shadow-md hover:shadow-lg transition-all active:scale-95 cursor-pointer"
-              >
-                {aboutCtaData.primaryCta.label}
-              </Link>
-              <Link
-                href={aboutCtaData.secondaryCta.href}
-                className="inline-flex items-center justify-center px-8 py-3.5 rounded-full border-2 border-white text-white hover:bg-white hover:text-emerald-950 font-bold text-sm sm:text-base transition-all active:scale-95 cursor-pointer"
-              >
-                {aboutCtaData.secondaryCta.label}
-              </Link>
+        <section className="py-8 sm:py-12 border-b border-gray-200 dark:border-gray-800">
+          <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="bg-linear-to-r from-emerald-900 via-emerald-800 to-green-900 py-16 sm:py-20 text-center text-white rounded-3xl shadow-lg px-6 sm:px-10">
+              <div className="mx-auto max-w-3xl">
+                <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-white leading-tight">
+                  {aboutCtaData.title}
+                </h2>
+                <p className="mt-4 text-emerald-100 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed">
+                  {aboutCtaData.subtitle}
+                </p>
+                <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
+                  <Link
+                    href={aboutCtaData.primaryCta.href}
+                    className="inline-flex items-center justify-center px-8 py-3.5 rounded-full bg-white text-emerald-950 hover:bg-emerald-50 font-bold text-sm sm:text-base shadow-md hover:shadow-lg transition-all active:scale-95 cursor-pointer"
+                  >
+                    {aboutCtaData.primaryCta.label}
+                  </Link>
+                  <Link
+                    href={aboutCtaData.secondaryCta.href}
+                    className="inline-flex items-center justify-center px-8 py-3.5 rounded-full border-2 border-white text-white hover:bg-white hover:text-emerald-950 font-bold text-sm sm:text-base transition-all active:scale-95 cursor-pointer"
+                  >
+                    {aboutCtaData.secondaryCta.label}
+                  </Link>
+                </div>
+              </div>
             </div>
           </div>
         </section>

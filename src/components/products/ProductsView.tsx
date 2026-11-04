@@ -14,6 +14,17 @@ import { getAllProducts } from "@/lib/api/product";
 import { getCategories } from "@/lib/api/category";
 import { ICategory } from "@/types/Category";
 import { ProductCard } from "@/components/ui/ProductCard";
+import { categoriesData, Products as fallbackProducts } from "@/data/home-data";
+
+const DEFAULT_CATEGORIES: ICategory[] = categoriesData.map((c, index) => ({
+  _id: `cat-${c.slug}`,
+  name: c.name,
+  slug: c.slug,
+  status: "active",
+  order: index + 1,
+  description: c.description || "",
+  subcategories: [],
+}));
 
 const sortOptions = [
   { value: "", label: "ডিফল্ট ক্রমানুসার (সর্বশেষ)" },
@@ -29,27 +40,69 @@ const formatBengaliNumber = (num: number) => {
   return Number(num || 0).toLocaleString("bn-BD");
 };
 
+const filterFallbackProducts = (cat: string, searchStr: string, sortStr: string): IProduct[] => {
+  let list = [...fallbackProducts];
+  if (cat && cat !== "All" && cat !== "সকল ক্যাটাগরি") {
+    const cLower = cat.toLowerCase();
+    list = list.filter((p) => {
+      const pCat = (p.category || "").toLowerCase();
+      if (cLower === "seeds") return /seed|ধান|বীজ|grain/i.test(pCat);
+      if (cLower === "fertilizers") return /fertilizer|সার|urea|potash|tsp/i.test(pCat);
+      if (cLower === "pesticides") return /pesticide|কীটনাশক|বালাইনাশক|insecticide/i.test(pCat);
+      if (cLower === "herbicides") return /herbicide|আগাছানাশক|weed/i.test(pCat);
+      if (cLower === "agricultural-machinery") return /machinery|যন্ত্রপাতি|equipment/i.test(pCat);
+      if (cLower === "irrigation-equipment") return /irrigation|সেচ|pump|sprinkler/i.test(pCat);
+      if (cLower === "farming-tools") return /tool|সরঞ্জাম|equipment/i.test(pCat);
+      return pCat === cLower || pCat.includes(cLower);
+    });
+  }
+  if (searchStr) {
+    const sLower = searchStr.toLowerCase();
+    list = list.filter(
+      (p) =>
+        p.name.toLowerCase().includes(sLower) ||
+        p.description?.toLowerCase().includes(sLower) ||
+        p.category?.toLowerCase().includes(sLower)
+    );
+  }
+  if (sortStr === "low" || sortStr === "price-asc") {
+    list.sort((a, b) => a.price - b.price);
+  } else if (sortStr === "high" || sortStr === "price-desc") {
+    list.sort((a, b) => b.price - a.price);
+  } else if (sortStr === "name") {
+    list.sort((a, b) => a.name.localeCompare(b.name, "bn"));
+  }
+  return list;
+};
+
 export function ProductsView() {
   const searchParams = useSearchParams();
   const urlCategory = searchParams.get("category");
+  const urlSearch = searchParams.get("search") || searchParams.get("q") || "";
 
   const [products, setProducts] = useState<IProduct[]>([]);
-  const [dynamicCategories, setDynamicCategories] = useState<ICategory[]>([]);
+  const [dynamicCategories, setDynamicCategories] = useState<ICategory[]>(DEFAULT_CATEGORIES);
   const [loading, setLoading] = useState(true);
 
   // Filters & Search
-  const [search, setSearch] = useState("");
-  const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [search, setSearch] = useState(urlSearch);
+  const [debouncedSearch, setDebouncedSearch] = useState(urlSearch);
   const [category, setCategory] = useState("All");
   const [subcategory, setSubcategory] = useState("");
   const [sort, setSort] = useState("");
 
+  // Pagination states
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [totalProducts, setTotalProducts] = useState(0);
+
   // Fetch active categories on mount
   useEffect(() => {
+    let isMounted = true;
     const loadCategories = async () => {
       try {
         const res = await getCategories({ status: "active" });
-        if (res?.categories && res.categories.length > 0) {
+        if (isMounted && res?.categories && res.categories.length > 0) {
           setDynamicCategories(res.categories);
         }
       } catch (err) {
@@ -57,6 +110,9 @@ export function ProductsView() {
       }
     };
     loadCategories();
+    return () => {
+      isMounted = false;
+    };
   }, []);
 
   // Sync category from URL parameter directly with dynamic categories
@@ -71,7 +127,8 @@ export function ProductsView() {
         (c) =>
           c.slug.toLowerCase() === catLower ||
           c.name.toLowerCase() === catLower ||
-          c.name.toLowerCase().includes(catLower)
+          c.name.toLowerCase().includes(catLower) ||
+          (c.name.includes("(") && c.name.toLowerCase().includes(`(${catLower})`))
       );
       if (matched) {
         setCategory(matched.slug);
@@ -84,25 +141,14 @@ export function ProductsView() {
     setPage(1);
   }, [urlCategory, dynamicCategories]);
 
-  // Pagination states
-  const [page, setPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
-  const [totalProducts, setTotalProducts] = useState(0);
-
-  // Fetch active categories on mount
+  // Sync search from URL query parameter
   useEffect(() => {
-    const loadCategories = async () => {
-      try {
-        const res = await getCategories({ status: "active" });
-        if (res?.categories && res.categories.length > 0) {
-          setDynamicCategories(res.categories);
-        }
-      } catch (err) {
-        console.error("Failed to load active categories for product filter:", err);
-      }
-    };
-    loadCategories();
-  }, []);
+    if (urlSearch) {
+      setSearch(urlSearch);
+      setDebouncedSearch(urlSearch);
+      setPage(1);
+    }
+  }, [urlSearch]);
 
   // Debounce search input to avoid unnecessary requests on every keypress
   useEffect(() => {
@@ -127,20 +173,27 @@ export function ProductsView() {
         limit: ITEMS_PER_PAGE,
       });
 
-      if (data?.products) {
+      if (data?.products && data.products.length > 0) {
         setProducts(data.products);
         setTotalPages(data.totalPages || 1);
-        setTotalProducts(data.total || 0);
-      } else {
-        setProducts([]);
+        setTotalProducts(data.total || data.products.length);
+      } else if (data?.products && data.products.length === 0 && !debouncedSearch && category === "All") {
+        // Fallback to initial mock products if backend DB has no products
+        const fallbackList = filterFallbackProducts(category, debouncedSearch, sort);
+        setProducts(fallbackList);
         setTotalPages(1);
-        setTotalProducts(0);
+        setTotalProducts(fallbackList.length);
+      } else {
+        setProducts(data?.products || []);
+        setTotalPages(data?.totalPages || 1);
+        setTotalProducts(data?.total || 0);
       }
     } catch (err) {
-      console.error("Failed to fetch products:", err);
-      setProducts([]);
+      console.error("Failed to fetch products from API, using fallback data:", err);
+      const fallbackList = filterFallbackProducts(category, debouncedSearch, sort);
+      setProducts(fallbackList);
       setTotalPages(1);
-      setTotalProducts(0);
+      setTotalProducts(fallbackList.length);
     } finally {
       setLoading(false);
     }
@@ -167,6 +220,15 @@ export function ProductsView() {
     setCategory(newCat);
     setSubcategory("");
     setPage(1);
+    if (typeof window !== "undefined") {
+      const url = new URL(window.location.href);
+      if (newCat && newCat !== "All") {
+        url.searchParams.set("category", newCat);
+      } else {
+        url.searchParams.delete("category");
+      }
+      window.history.replaceState(null, "", url.pathname + (url.search ? url.search : ""));
+    }
   };
 
   // Handle Subcategory Change
@@ -215,7 +277,7 @@ export function ProductsView() {
     "w-full rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800/80 px-4 py-3 text-xs sm:text-sm text-gray-800 dark:text-gray-200 outline-none focus:border-emerald-600 dark:focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 transition-all cursor-pointer";
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       {/* Search & Filter Controls */}
       <div className="bg-white dark:bg-gray-800/60 rounded-2xl border border-gray-200/80 dark:border-gray-700/80 p-4 sm:p-5 shadow-2xs">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-3.5">
@@ -308,8 +370,66 @@ export function ProductsView() {
         </div>
       </div>
 
+      {/* Active Filters Display */}
+      {(category !== "All" || search || subcategory) && (
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-xs font-semibold text-gray-500 dark:text-gray-400">সক্রিয় ফিল্টার:</span>
+          {category !== "All" && (
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 text-xs font-semibold border border-emerald-200 dark:border-emerald-800">
+              {activeCategoryObj?.name || category}
+              <button
+                type="button"
+                onClick={() => handleCategoryChange("All")}
+                className="hover:text-emerald-950 dark:hover:text-white cursor-pointer"
+                title="ক্যাটাগরি ফিল্টার মুছুন"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </span>
+          )}
+          {subcategory && (
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-50 dark:bg-teal-950/60 text-teal-800 dark:text-teal-300 text-xs font-semibold border border-teal-200 dark:border-teal-800">
+              {subcategory}
+              <button
+                type="button"
+                onClick={() => handleSubcategoryChange("")}
+                className="hover:text-teal-950 dark:hover:text-white cursor-pointer"
+                title="উপ-ক্যাটাগরি ফিল্টার মুছুন"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </span>
+          )}
+          {search && (
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 dark:bg-blue-950/60 text-blue-800 dark:text-blue-300 text-xs font-semibold border border-blue-200 dark:border-blue-800">
+              অনুসন্ধান: {search}
+              <button
+                type="button"
+                onClick={() => setSearch("")}
+                className="hover:text-blue-950 dark:hover:text-white cursor-pointer"
+                title="অনুসন্ধান ফিল্টার মুছুন"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </span>
+          )}
+          <button
+            type="button"
+            onClick={() => {
+              setSearch("");
+              handleCategoryChange("All");
+              setSubcategory("");
+              setSort("");
+            }}
+            className="text-xs text-gray-500 hover:text-red-600 dark:hover:text-red-400 font-medium ml-1 cursor-pointer transition-colors"
+          >
+            সব মুছুন
+          </button>
+        </div>
+      )}
+
       {/* Catalog Header & Count */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-gray-100 dark:border-gray-800">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-gray-200 dark:border-gray-800">
         <h2 className="text-lg sm:text-xl font-bold text-gray-900 dark:text-white">
           মার্কেটপ্লেসের পণ্যসমূহ
         </h2>
@@ -353,7 +473,7 @@ export function ProductsView() {
               type="button"
               onClick={() => {
                 setSearch("");
-                setCategory("All");
+                handleCategoryChange("All");
                 setSubcategory("");
                 setSort("");
                 setPage(1);
@@ -374,7 +494,7 @@ export function ProductsView() {
 
           {/* Minimalist 15-Item Pagination Controls */}
           {totalPages > 1 && (
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-6 border-t border-gray-100 dark:border-gray-800">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-6 border-t border-gray-200 dark:border-gray-800">
               {/* Pagination Info */}
               <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400 font-medium">
                 পৃষ্ঠা <span className="font-bold text-gray-900 dark:text-white">{formatBengaliNumber(page)}</span> এর{" "}

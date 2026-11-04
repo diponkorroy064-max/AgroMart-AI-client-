@@ -35,14 +35,15 @@ export { BLOG_POSTS } from "@/constants/blogData";
 export interface TrendingSearch {
   label: string;
   query: string;
+  category: string;
 }
 
 export const trendingSearches: TrendingSearch[] = [
-  { label: "হাইব্রিড টমেটো বীজ", query: "টমেটো" },
-  { label: "ভার্মিকম্পোস্ট সার", query: "সার" },
-  { label: "স্প্রিংকলার সেচ পাম্প", query: "স্প্রিংকলার" },
-  { label: "জৈব নিম বালাইনাশক", query: "পেস্টিসাইড" },
-  { label: "স্ল্যাট ম্যাট", query: "স্ল্যাট" },
+  { label: "হাইব্রিড টমেটো বীজ", query: "টমেটো", category: "seeds" },
+  { label: "ভার্মিকম্পোস্ট সার", query: "সার", category: "fertilizers" },
+  { label: "স্প্রিংকলার সেচ পাম্প", query: "স্প্রিংকলার", category: "irrigation-equipment" },
+  { label: "জৈব নিম বালাইনাশক", query: "বালাইনাশক", category: "pesticides" },
+  { label: "স্ল্যাট ম্যাট", query: "স্ল্যাট", category: "agricultural-machinery" },
 ];
 
 // 2. Categories Section Data

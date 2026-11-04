@@ -1,18 +1,19 @@
 import React from "react";
 import Link from "next/link";
-import { Leaf, Phone, Truck, Search } from "lucide-react";
+import { Phone, Truck } from "lucide-react";
 import { SITE_HOTLINE, SITE_HOTLINE_HOURS } from "@/constants/navigation";
 import NavbarLinks from "./NavbarLinks";
 import NavbarCartBadge from "./NavbarCartBadge";
 import NavbarUserNav from "./NavbarUserNav";
 import NavbarMobileMenu from "./NavbarMobileMenu";
+import ThemeToggle from "@/components/ui/ThemeToggle";
 
 export default function Navbar() {
   return (
     <>
       {/* 1. Top Announcement & Hotline Strip (Visible at top of page, scrolls out of view) */}
-      <div className="w-full bg-linear-to-r from-emerald-900 via-green-800 to-teal-900 text-white text-xs py-1.5 sm:py-2 px-3 sm:px-4 border-b border-emerald-800/60">
-        <div className="w-full max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-1 sm:gap-4">
+      <div className="w-full bg-linear-to-r from-emerald-900 via-green-800 to-teal-900 text-white text-xs py-1.5 sm:py-2 border-b border-emerald-800/60">
+        <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-1 sm:gap-4">
           <div className="flex items-center gap-1.5 sm:gap-2 text-emerald-100 font-medium text-center sm:text-left text-[11px] sm:text-xs">
             <span className="hidden sm:inline-flex items-center gap-1 bg-white/15 px-2 py-0.5 rounded-full text-[10px] text-emerald-200 shrink-0">
               <Truck className="w-3 h-3 text-emerald-300" />
@@ -35,29 +36,33 @@ export default function Navbar() {
       </div>
 
       {/* 2. Main Glassmorphism Navbar (Sticky at top: 0 during scrolling) */}
-      <header className="sticky top-0 z-50 w-full bg-white/95 backdrop-blur-xl border-b border-emerald-100/80 shadow-xs transition-colors duration-200">
-        <div className="w-full max-w-7xl mx-auto px-3 sm:px-4">
+      <header className="sticky top-0 z-50 w-full bg-white/95 dark:bg-gray-900/95 backdrop-blur-xl border-b border-gray-200 dark:border-gray-800 shadow-xs transition-colors duration-200">
+        <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex h-15 sm:h-18 items-center justify-between gap-2 sm:gap-4">
             {/* Brand Logo */}
             <Link
               href="/"
-              className="flex items-center gap-2 sm:gap-2.5 group shrink-0 min-w-0"
+              className="flex flex-col min-w-0 group shrink-0 select-none py-0.5"
               aria-label="AgroMart AI Home"
             >
-              <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-linear-to-br from-emerald-600 via-green-600 to-emerald-700 flex items-center justify-center text-white shadow-md shadow-emerald-600/25 group-hover:scale-105 transition-transform duration-300 shrink-0">
-                <Leaf className="w-4.5 h-4.5 sm:w-5 sm:h-5 text-emerald-100" />
+              <div className="flex items-center gap-1.5 sm:gap-2">
+                <span className="text-xl sm:text-2xl lg:text-[26px] font-black tracking-tight leading-none flex items-center">
+                  <span className="bg-linear-to-r from-emerald-600 via-emerald-500 to-green-600 bg-clip-text text-transparent group-hover:from-emerald-700 group-hover:to-green-700 transition-all duration-300">
+                    Agro
+                  </span>
+                  <span className="text-slate-900 dark:text-white group-hover:text-emerald-950 dark:group-hover:text-emerald-300 transition-colors duration-300">
+                    Mart
+                  </span>
+                </span>
+
+                <span className="relative inline-flex items-center px-2 py-0.5 rounded-lg bg-linear-to-r from-emerald-600 via-teal-500 to-emerald-600 text-white text-[10px] sm:text-[11px] font-black uppercase tracking-wider shadow-xs shadow-emerald-500/25 border border-emerald-400/40 group-hover:shadow-emerald-500/40 group-hover:scale-105 transition-all duration-300">
+                  AI
+                </span>
               </div>
 
-              <div className="flex flex-col min-w-0">
-                <div className="flex items-center gap-1 sm:gap-1.5">
-                  <span className="text-lg sm:text-2xl font-black tracking-tight text-gray-900 group-hover:text-emerald-800 transition">
-                    AgroMart
-                  </span>
-                  <span className="text-[10px] sm:text-[11px] font-extrabold uppercase px-1.5 py-0.5 rounded-md bg-linear-to-r from-emerald-600 to-green-600 text-white tracking-wider shadow-xs">
-                    AI
-                  </span>
-                </div>
-                <span className="text-[10px] font-semibold text-emerald-700 -mt-1 hidden sm:block tracking-wide">
+              <div className="flex items-center gap-1.5 mt-0.5 hidden sm:flex">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                <span className="text-[10px] font-bold text-emerald-700 dark:text-emerald-400 tracking-wide">
                   স্মার্ট কৃষি মার্কেটপ্লেস
                 </span>
               </div>
@@ -68,18 +73,11 @@ export default function Navbar() {
 
             {/* Right Action Tools */}
             <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
-              {/* Quick Search Shortcut */}
-              <Link
-                href="/products"
-                title="পণ্য খুঁজুন"
-                aria-label="Search Products"
-                className="p-2 sm:p-2.5 rounded-xl sm:rounded-2xl bg-gray-50 hover:bg-emerald-50 text-gray-600 hover:text-emerald-700 border border-gray-200/70 hover:border-emerald-300 shadow-xs transition group"
-              >
-                <Search className="w-4.5 h-4.5 sm:w-5 sm:h-5 group-hover:scale-110 transition-transform" />
-              </Link>
-
               {/* Shopping Cart Icon with Live Badge (Client Leaf) */}
               <NavbarCartBadge />
+
+              {/* Theme Toggle Button (Navbar Only) */}
+              <ThemeToggle />
 
               {/* User Authentication & Dashboard Controls (Client Leaf, visible sm+) */}
               <NavbarUserNav />

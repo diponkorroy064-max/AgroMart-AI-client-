@@ -50,7 +50,7 @@ export default function FarmerProfileClient({ initialUser }: FarmerProfileClient
           <div className="relative z-10 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div className="flex flex-col sm:flex-row sm:items-center gap-5">
               {/* Profile Picture (Centered on the dividing line) */}
-              <div className="-mt-14 sm:-mt-16 w-28 h-28 sm:w-32 sm:h-32 rounded-full border-4 border-white dark:border-gray-800 bg-linear-to-tr from-emerald-600 to-green-500 text-white flex items-center justify-center font-black text-4xl shadow-xl shrink-0 overflow-hidden bg-white">
+              <div className="-mt-14 sm:-mt-16 w-28 h-28 sm:w-32 sm:h-32 rounded-full border-4 border-white dark:border-gray-800 bg-linear-to-tr from-emerald-600 to-green-500 text-white flex items-center justify-center font-black text-4xl shadow-xl shrink-0 overflow-hidden bg-white dark:bg-gray-800">
                 {user?.avatar ? (
                   <img
                     src={getFileUrl(user.avatar)}

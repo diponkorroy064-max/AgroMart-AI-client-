@@ -1,7 +1,5 @@
 'use client';
-
 import React from 'react';
-import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
   LayoutDashboard,
@@ -268,7 +266,7 @@ export default function Sidebar({
 
         {/* Back to main store (Single marketplace link) */}
         <SidebarItem
-          href="/"
+          href="/products"
           label="মূল মার্কেটপ্লেস"
           icon={<Store size={18} />}
           isActive={pathname === '/'}

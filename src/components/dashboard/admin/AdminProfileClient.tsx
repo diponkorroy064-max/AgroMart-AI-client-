@@ -94,7 +94,7 @@ function AdminProfileClient({ initialUser = null }: AdminProfileClientProps) {
           <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-5">
               {/* Avatar - Centered on the dividing line */}
-              <div className="-mt-14 sm:-mt-16 w-24 h-24 sm:w-28 sm:h-28 rounded-2xl border-4 border-white dark:border-gray-800 bg-linear-to-tr from-emerald-600 to-teal-500 text-white flex items-center justify-center font-black text-3xl sm:text-4xl shadow-xl shrink-0 overflow-hidden bg-white">
+              <div className="-mt-14 sm:-mt-16 w-24 h-24 sm:w-28 sm:h-28 rounded-2xl border-4 border-white dark:border-gray-800 bg-linear-to-tr from-emerald-600 to-teal-500 text-white flex items-center justify-center font-black text-3xl sm:text-4xl shadow-xl shrink-0 overflow-hidden bg-white dark:bg-gray-800">
                 {user?.avatar ? (
                   <img
                     src={getFileUrl(user.avatar)}

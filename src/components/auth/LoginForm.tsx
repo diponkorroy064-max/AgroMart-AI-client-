@@ -55,8 +55,8 @@ export default function LoginForm() {
       )}
 
       {serverError && (
-        <div className="mb-6 p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm flex items-start gap-3 animate-in fade-in duration-200">
-          <AlertCircle className="w-5 h-5 shrink-0 mt-0.5 text-red-600" />
+        <div className="mb-6 p-4 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 text-red-700 dark:text-red-300 text-sm flex items-start gap-3 animate-in fade-in duration-200">
+          <AlertCircle className="w-5 h-5 shrink-0 mt-0.5 text-red-600 dark:text-red-400" />
           <span>{serverError}</span>
         </div>
       )}
@@ -106,7 +106,7 @@ export default function LoginForm() {
         </div>
 
         <div className="flex items-center justify-between text-sm">
-          <label className="flex items-center gap-2 text-gray-600 cursor-pointer">
+          <label className="flex items-center gap-2 text-gray-600 dark:text-gray-300 cursor-pointer">
             <input
               type="checkbox"
               className="accent-green-600 rounded"
@@ -117,7 +117,7 @@ export default function LoginForm() {
 
           <Link
             href="/forgot-password"
-            className="text-green-600 hover:text-green-700 hover:underline"
+            className="text-green-600 dark:text-green-400 hover:text-green-700 dark:hover:text-green-300 hover:underline"
           >
             পাসওয়ার্ড ভুলে গেছেন?
           </Link>
@@ -142,7 +142,7 @@ export default function LoginForm() {
         </Button>
       </form>
 
-      <div className="mt-8 text-center text-gray-600 text-sm">
+      <div className="mt-8 text-center text-gray-600 dark:text-gray-400 text-sm">
         অ্যাগ্রোমার্টে কোনো অ্যাকাউন্ট নেই?{" "}
         <Link
           href={
@@ -150,7 +150,7 @@ export default function LoginForm() {
               ? `/register?redirect=${encodeURIComponent(redirectUrl)}`
               : "/register"
           }
-          className="text-green-600 font-bold hover:underline"
+          className="text-green-600 dark:text-green-400 font-bold hover:underline"
         >
           নতুন অ্যাকাউন্ট খুলুন
         </Link>

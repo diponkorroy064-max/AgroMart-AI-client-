@@ -24,9 +24,9 @@ export const metadata: Metadata = {
 export default function ContactPage() {
   return (
     <div className="bg-white dark:bg-gray-900 min-h-screen">
-      <main className="container mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 max-w-7xl">
+      <main className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
         {/* 1. Minimal Header */}
-        <header className="max-w-2xl mx-auto text-center mb-12 sm:mb-16">
+        <header className="max-w-2xl mx-auto text-center mb-10 sm:mb-14 border-b border-gray-200 dark:border-gray-800 pb-10 sm:pb-12">
           <span className="inline-flex items-center px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 text-xs font-semibold mb-3 border border-emerald-100 dark:border-emerald-900">
             সহায়তা ও যোগাযোগ
           </span>
@@ -40,7 +40,7 @@ export default function ContactPage() {
         </header>
 
         {/* 2. Contact Info Cards (Mapped) */}
-        <section className="mb-14">
+        <section className="mb-12 sm:mb-16 border-b border-gray-200 dark:border-gray-800 pb-12 sm:pb-16">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
             {contactInfoList.map((item) => {
               const Icon = item.icon;
@@ -79,7 +79,7 @@ export default function ContactPage() {
         </section>
 
         {/* 3. Main Form & Side Info Section */}
-        <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-16">
+        <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-12 sm:mb-16 border-b border-gray-200 dark:border-gray-800 pb-12 sm:pb-16">
           {/* Interactive Form Component (7 cols) */}
           <div className="lg:col-span-7">
             <ContactForm />
@@ -144,7 +144,7 @@ export default function ContactPage() {
         </section>
 
         {/* 4. Minimalist FAQ Section */}
-        <section className="pt-10 sm:pt-14 border-t border-gray-100 dark:border-gray-800">
+        <section className="pt-2 sm:pt-4">
           <div className="max-w-4xl sm:max-w-5xl mx-auto text-center mb-10">
             <span className="inline-flex items-center px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 text-xs font-semibold mb-3 border border-emerald-200/60 dark:border-emerald-800/60">
               🌾 সাধারণ জিজ্ঞাসা ও সহায়তা

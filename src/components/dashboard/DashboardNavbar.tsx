@@ -1,6 +1,4 @@
 'use client';
-
-import React from 'react';
 import Link from 'next/link';
 import {
   PanelLeftClose,
@@ -9,14 +7,13 @@ import {
   Leaf,
   Store,
   ExternalLink,
-  Bell,
   LogOut,
   User as UserIcon,
-  ShieldCheck,
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { getRoleNameInBangla } from '@/constants/navigation';
 import { getFileUrl } from './ProfileEditModal';
+import NotificationDropdown from './NotificationDropdown';
 
 export interface DashboardNavbarProps {
   sidebarOpen: boolean;
@@ -36,13 +33,13 @@ export default function DashboardNavbar({
   const getRoleBadge = (role?: string) => {
     switch (role) {
       case 'farmer':
-        return { label: 'কৃষক প্যানেল', color: 'bg-emerald-50 text-emerald-700 border-emerald-200' };
+        return { label: 'কৃষক প্যানেল', color: 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800' };
       case 'seller':
-        return { label: 'বিক্রেতা হাব', color: 'bg-blue-50 text-blue-700 border-blue-200' };
+        return { label: 'বিক্রেতা হাব', color: 'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/60 dark:text-blue-300 dark:border-blue-800' };
       case 'admin':
-        return { label: 'অ্যাডমিন সেন্টার', color: 'bg-purple-50 text-purple-700 border-purple-200' };
+        return { label: 'অ্যাডমিন সেন্টার', color: 'bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-950/60 dark:text-purple-300 dark:border-purple-800' };
       default:
-        return { label: 'ড্যাশবোর্ড', color: 'bg-gray-100 text-gray-700 border-gray-200' };
+        return { label: 'ড্যাশবোর্ড', color: 'bg-gray-100 text-gray-700 border-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-700' };
     }
   };
 
@@ -109,7 +106,7 @@ export default function DashboardNavbar({
         {/* Center / Middle: Direct link to visit the main website / store */}
         <div className="hidden md:flex items-center">
           <Link
-            href="/"
+            href="/products"
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gray-50 hover:bg-emerald-50 dark:bg-gray-800 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-300 hover:text-emerald-700 dark:hover:text-emerald-300 border border-gray-200 dark:border-gray-700 hover:border-emerald-200 text-xs font-semibold shadow-xs transition-all duration-200 group"
             title="মূল ওয়েবসাইটে ফিরে যান"
           >
@@ -131,16 +128,8 @@ export default function DashboardNavbar({
             <Store className="w-4.5 h-4.5" />
           </Link>
 
-          {/* Notifications Icon */}
-          <button
-            type="button"
-            aria-label="বিজ্ঞপ্তি"
-            title="বিজ্ঞপ্তি"
-            className="relative p-2 rounded-xl text-gray-600 dark:text-gray-300 hover:text-emerald-700 hover:bg-emerald-50 dark:hover:bg-gray-800 transition cursor-pointer"
-          >
-            <Bell className="w-5 h-5" />
-            <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-emerald-500 rounded-full ring-2 ring-white dark:ring-gray-900 animate-pulse" />
-          </button>
+          {/* Live In-App Notifications Dropdown */}
+          <NotificationDropdown />
 
           {/* User Profile Chip */}
           <div className="flex items-center gap-2 pl-1 sm:pl-2">

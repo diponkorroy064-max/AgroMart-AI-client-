@@ -1,45 +1,26 @@
 'use client';
 
-import React, { useEffect, useState, useMemo } from 'react';
+import React, { useEffect, useState, useMemo, useCallback } from 'react';
 import Link from 'next/link';
 import DashboardCard from '@/components/dashboard/DashboardCard';
 import EmptyState from '@/components/dashboard/EmptyState';
-import { ShoppingBag, Package, Truck, CheckCircle2, Clock, Search, Filter } from 'lucide-react';
+import {
+  ShoppingBag,
+  Package,
+  Truck,
+  CheckCircle2,
+  Clock,
+  Search,
+  RotateCcw,
+  XCircle,
+  ExternalLink,
+} from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { useAuth } from '@/contexts/AuthContext';
 import { getMyOrders } from '@/lib/api/order';
 import { IOrder } from '@/types/Order';
-
-const STATUS_CONFIG: Record<
-  string,
-  { label: string; badgeClass: string; icon: React.ElementType }
-> = {
-  pending: {
-    label: 'অপেক্ষমান (Pending)',
-    badgeClass: 'bg-amber-50 text-amber-800 dark:bg-amber-950/60 dark:text-amber-400 border border-amber-200 dark:border-amber-800',
-    icon: Clock,
-  },
-  confirmed: {
-    label: 'নিশ্চিত হয়েছে',
-    badgeClass: 'bg-blue-50 text-blue-800 dark:bg-blue-950/60 dark:text-blue-400 border border-blue-200 dark:border-blue-800',
-    icon: Package,
-  },
-  shipped: {
-    label: 'ডেলিভারির পথে',
-    badgeClass: 'bg-sky-50 text-sky-800 dark:bg-sky-950/60 dark:text-sky-400 border border-sky-200 dark:border-sky-800',
-    icon: Truck,
-  },
-  delivered: {
-    label: 'ডেলিভারি সম্পন্ন',
-    badgeClass: 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800',
-    icon: CheckCircle2,
-  },
-  cancelled: {
-    label: 'বাতিলকৃত',
-    badgeClass: 'bg-rose-50 text-rose-800 dark:bg-rose-950/60 dark:text-rose-400 border border-rose-200 dark:border-rose-800',
-    icon: Clock,
-  },
-};
+import OrderStatusBadge from '@/components/orders/OrderStatusBadge';
+import OrderDetailsModal from '@/components/orders/OrderDetailsModal';
 
 interface FarmerOrdersClientProps {
   initialOrders: IOrder[];
@@ -50,27 +31,59 @@ export default function FarmerOrdersClient({ initialOrders }: FarmerOrdersClient
   const [orders, setOrders] = useState<IOrder[]>(initialOrders);
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [searchTerm, setSearchTerm] = useState<string>('');
+  const [selectedOrder, setSelectedOrder] = useState<IOrder | null>(null);
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
-  // Client-side fallback sync if initialOrders was empty but client token exists
+  const fetchOrders = useCallback(async () => {
+    if (!token) return;
+    try {
+      const data = await getMyOrders(token);
+      if (Array.isArray(data)) {
+        setOrders(data);
+        // If modal is open, refresh selected order
+        if (selectedOrder) {
+          const updated = data.find((o) => o._id === selectedOrder._id);
+          if (updated) setSelectedOrder(updated);
+        }
+      }
+    } catch (err) {
+      console.warn('Failed to refresh orders:', err);
+    }
+  }, [token, selectedOrder]);
+
+  // Client-side fallback sync
   useEffect(() => {
     if (token && initialOrders.length === 0) {
-      getMyOrders(token)
-        .then((data) => {
-          if (Array.isArray(data) && data.length > 0) {
-            setOrders(data);
-          }
-        })
-        .catch(() => {});
+      fetchOrders();
     }
-  }, [token, initialOrders.length]);
+  }, [token, initialOrders.length, fetchOrders]);
 
   const filteredOrders = useMemo(() => {
     return orders.filter((order) => {
-      const matchesStatus = statusFilter === 'all' || order.status === statusFilter;
+      const norm = (order.status || 'PENDING').toUpperCase();
+
+      let matchesStatus = true;
+      if (statusFilter === 'all') matchesStatus = true;
+      else if (statusFilter === 'pending') matchesStatus = norm === 'PENDING';
+      else if (statusFilter === 'confirmed') matchesStatus = norm === 'CONFIRMED';
+      else if (statusFilter === 'processing')
+        matchesStatus = norm === 'PROCESSING' || norm === 'PACKED';
+      else if (statusFilter === 'shipped')
+        matchesStatus = norm === 'SHIPPED' || norm === 'OUT_FOR_DELIVERY';
+      else if (statusFilter === 'delivered') matchesStatus = norm === 'DELIVERED';
+      else if (statusFilter === 'issues')
+        matchesStatus =
+          norm === 'CANCELLED' ||
+          norm === 'DELIVERY_FAILED' ||
+          norm === 'RETURN_REQUESTED' ||
+          norm === 'RETURNED';
+
       const orderId = order.orderNumber || `#ORD-${order._id.slice(-6)}`;
       const matchesSearch =
         !searchTerm.trim() ||
         orderId.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (order.trackingNumber &&
+          order.trackingNumber.toLowerCase().includes(searchTerm.toLowerCase())) ||
         order.items.some((i) => i.name.toLowerCase().includes(searchTerm.toLowerCase())) ||
         order.shippingAddress?.address?.toLowerCase().includes(searchTerm.toLowerCase());
 
@@ -80,52 +93,78 @@ export default function FarmerOrdersClient({ initialOrders }: FarmerOrdersClient
 
   // Statistics
   const totalCount = orders.length;
-  const inTransitCount = orders.filter((o) => o.status === 'shipped' || o.status === 'pending').length;
-  const deliveredCount = orders.filter((o) => o.status === 'delivered').length;
+  const inTransitCount = orders.filter((o) => {
+    const s = (o.status || '').toUpperCase();
+    return s === 'SHIPPED' || s === 'OUT_FOR_DELIVERY' || s === 'PROCESSING' || s === 'PACKED';
+  }).length;
+  const deliveredCount = orders.filter((o) => (o.status || '').toUpperCase() === 'DELIVERED').length;
   const totalSpent = orders.reduce((sum, o) => sum + (o.totalAmount || 0), 0);
+
+  const handleOpenTrackingModal = (order: IOrder) => {
+    setSelectedOrder(order);
+    setIsModalOpen(true);
+  };
 
   return (
     <div className="space-y-6">
       {/* KPI Cards Row */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
         <div className="p-4 rounded-2xl bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 shadow-2xs">
-          <span className="text-xs text-gray-500 dark:text-gray-400 font-medium block">মোট ক্রয়কৃত অর্ডার</span>
-          <span className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white mt-1 block">{totalCount} টি</span>
+          <span className="text-xs text-gray-500 dark:text-gray-400 font-medium block">
+            মোট ক্রয়কৃত অর্ডার
+          </span>
+          <span className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white mt-1 block">
+            {totalCount} টি
+          </span>
         </div>
         <div className="p-4 rounded-2xl bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 shadow-2xs">
-          <span className="text-xs text-blue-600 dark:text-blue-400 font-medium block">চলমান ডেলিভারি</span>
-          <span className="text-xl sm:text-2xl font-bold text-blue-700 dark:text-blue-400 mt-1 block">{inTransitCount} টি</span>
+          <span className="text-xs text-blue-600 dark:text-blue-400 font-medium block">
+            চলমান ডেলিভারি
+          </span>
+          <span className="text-xl sm:text-2xl font-bold text-blue-700 dark:text-blue-400 mt-1 block">
+            {inTransitCount} টি
+          </span>
         </div>
         <div className="p-4 rounded-2xl bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 shadow-2xs">
-          <span className="text-xs text-emerald-600 dark:text-emerald-400 font-medium block">ডেলিভারি সম্পন্ন</span>
-          <span className="text-xl sm:text-2xl font-bold text-emerald-700 dark:text-emerald-400 mt-1 block">{deliveredCount} টি</span>
+          <span className="text-xs text-emerald-600 dark:text-emerald-400 font-medium block">
+            ডেলিভারি সম্পন্ন
+          </span>
+          <span className="text-xl sm:text-2xl font-bold text-emerald-700 dark:text-emerald-400 mt-1 block">
+            {deliveredCount} টি
+          </span>
         </div>
         <div className="p-4 rounded-2xl bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 shadow-2xs">
-          <span className="text-xs text-amber-600 dark:text-amber-400 font-medium block">সর্বমোট ব্যয়</span>
-          <span className="text-xl sm:text-2xl font-bold text-amber-700 dark:text-amber-400 mt-1 block">৳ {totalSpent.toLocaleString('bn-BD')}</span>
+          <span className="text-xs text-amber-600 dark:text-amber-400 font-medium block">
+            সর্বমোট ব্যয়
+          </span>
+          <span className="text-xl sm:text-2xl font-bold text-amber-700 dark:text-amber-400 mt-1 block">
+            ৳ {totalSpent.toLocaleString('bn-BD')}
+          </span>
         </div>
       </div>
 
       {/* Filter and Search Bar */}
-      <div className="p-4 rounded-2xl bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 shadow-2xs flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+      <div className="p-4 rounded-2xl bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 shadow-2xs flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
         <div className="relative flex-1">
           <Search className="w-4 h-4 absolute left-3.5 top-3 text-gray-400" />
           <input
             type="text"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            placeholder="অর্ডার নম্বর বা পণ্যের নাম দিয়ে খুঁজুন..."
+            placeholder="অর্ডার নম্বর, ট্র্যাকিং কোড বা পণ্যের নাম দিয়ে খুঁজুন..."
             className="w-full pl-10 pr-4 py-2 text-xs sm:text-sm rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50/50 dark:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 dark:text-white"
           />
         </div>
 
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0">
           {[
             { id: 'all', label: 'সকল' },
-            { id: 'pending', label: 'অপেক্ষমান' },
+            { id: 'pending', label: 'নতুন অর্ডার' },
             { id: 'confirmed', label: 'নিশ্চিত' },
-            { id: 'shipped', label: 'চলমান' },
-            { id: 'delivered', label: 'সম্পন্ন' },
+            { id: 'processing', label: 'প্যাকেজিং' },
+            { id: 'shipped', label: 'শিপমেন্ট' },
+            { id: 'delivered', label: 'ডেলিভার্ড' },
+            { id: 'issues', label: 'বাতিল/ফেরত' },
           ].map((tab) => (
             <button
               key={tab.id}
@@ -165,8 +204,6 @@ export default function FarmerOrdersClient({ initialOrders }: FarmerOrdersClient
         ) : (
           <div className="space-y-4">
             {filteredOrders.map((order) => {
-              const statusInfo = STATUS_CONFIG[order.status] || STATUS_CONFIG.pending;
-              const StatusIcon = statusInfo.icon;
               const orderId = order.orderNumber || `#ORD-${order._id.slice(-6)}`;
               const orderDate = new Date(order.createdAt).toLocaleDateString('bn-BD', {
                 year: 'numeric',
@@ -191,12 +228,7 @@ export default function FarmerOrdersClient({ initialOrders }: FarmerOrdersClient
                     </div>
 
                     <div className="flex items-center gap-2">
-                      <span
-                        className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold ${statusInfo.badgeClass}`}
-                      >
-                        <StatusIcon className="w-3.5 h-3.5" />
-                        <span>{statusInfo.label}</span>
-                      </span>
+                      <OrderStatusBadge status={order.status} />
                     </div>
                   </div>
 
@@ -228,8 +260,8 @@ export default function FarmerOrdersClient({ initialOrders }: FarmerOrdersClient
                     ))}
                   </div>
 
-                  {/* Order Bottom Info */}
-                  <div className="pt-3 border-t border-gray-100 dark:border-gray-700/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+                  {/* Order Bottom Info & Actions */}
+                  <div className="pt-3 border-t border-gray-100 dark:border-gray-700/70 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs">
                     <div className="text-gray-500 dark:text-gray-400 space-y-0.5">
                       <p>
                         <strong className="text-gray-700 dark:text-gray-300">ডেলিভারি ঠিকানা:</strong>{' '}
@@ -237,15 +269,33 @@ export default function FarmerOrdersClient({ initialOrders }: FarmerOrdersClient
                         {order.shippingAddress?.district ? `, ${order.shippingAddress.district}` : ''}
                       </p>
                       <p>
-                        <strong className="text-gray-700 dark:text-gray-300">পেমেন্ট:</strong> ক্যাশ অন ডেলিভারি (মূল্য পরিশোধ পণ্য প্রাপ্তির পর)
+                        <strong className="text-gray-700 dark:text-gray-300">মোট প্রদেয় মূল্য:</strong>{' '}
+                        <span className="font-bold text-emerald-700 dark:text-emerald-400 text-sm">
+                          ৳ {order.totalAmount}
+                        </span>{' '}
+                        (ক্যাশ অন ডেলিভারি)
                       </p>
                     </div>
 
-                    <div className="text-right sm:text-right">
-                      <span className="text-[11px] text-gray-400 block">মোট প্রদেয় মূল্য</span>
-                      <span className="text-base sm:text-lg font-black text-emerald-700 dark:text-emerald-400">
-                        ৳ {order.totalAmount}
-                      </span>
+                    <div className="flex items-center gap-2 self-start sm:self-auto">
+                      <Button
+                        type="button"
+                        onClick={() => handleOpenTrackingModal(order)}
+                        className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2 rounded-xl text-xs flex items-center gap-2 cursor-pointer shadow-xs transition"
+                      >
+                        <Truck size={14} />
+                        <span>লাইভ ট্র্যাকিং ও বিস্তারিত</span>
+                      </Button>
+
+                      <Link href={`/dashboard/farmer/orders/${order._id}`}>
+                        <Button
+                          variant="secondary"
+                          className="text-xs px-2.5 py-2 cursor-pointer text-gray-600 hover:text-emerald-600"
+                          title="সম্পূর্ণ ট্র্যাকিং পেজ দেখুন"
+                        >
+                          <ExternalLink size={14} />
+                        </Button>
+                      </Link>
                     </div>
                   </div>
                 </div>
@@ -254,6 +304,16 @@ export default function FarmerOrdersClient({ initialOrders }: FarmerOrdersClient
           </div>
         )}
       </DashboardCard>
+
+      {/* Comprehensive Order Details & Tracking Modal */}
+      <OrderDetailsModal
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        order={selectedOrder}
+        onOrderUpdated={fetchOrders}
+        canCancel={true}
+        canReturn={true}
+      />
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import { IOrder, IOrderItem, IShippingAddress } from '@/types/Order';
+import { IOrder, IOrderItem, IShippingAddress, OrderStatus } from '@/types/Order';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
 
@@ -79,6 +79,34 @@ export const getMyOrders = async (tokenParam?: string): Promise<IOrder[]> => {
   return Array.isArray(data) ? data : data.orders || [];
 };
 
+// Get single order details & tracking info
+export const getOrderById = async (
+  orderId: string,
+  tokenParam?: string
+): Promise<IOrder> => {
+  const token =
+    tokenParam ||
+    (typeof window !== 'undefined' ? localStorage.getItem('token') : null);
+
+  if (!token) {
+    throw new Error('অনুগ্রহ করে লগইন করুন');
+  }
+
+  const response = await fetch(`${API_URL}/orders/${orderId}`, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  const data = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    throw new Error(data.message || 'অর্ডারের বিবরণ লোড করতে ব্যর্থ হয়েছে');
+  }
+
+  return data;
+};
+
 // Get orders for sellers
 export const getSellerOrders = async (tokenParam?: string): Promise<IOrder[]> => {
   const token =
@@ -103,10 +131,19 @@ export const getSellerOrders = async (tokenParam?: string): Promise<IOrder[]> =>
   return Array.isArray(data) ? data : data.orders || [];
 };
 
-// Update order status
+export interface UpdateOrderStatusOptions {
+  shipmentId?: string;
+  courierName?: string;
+  trackingNumber?: string;
+  estimatedDeliveryDate?: string | Date;
+  note?: string;
+}
+
+// Update order status (Seller or Admin)
 export const updateOrderStatus = async (
   orderId: string,
-  status: 'pending' | 'confirmed' | 'shipped' | 'delivered' | 'cancelled',
+  status: OrderStatus,
+  options?: UpdateOrderStatusOptions,
   tokenParam?: string
 ) => {
   const token =
@@ -117,19 +154,117 @@ export const updateOrderStatus = async (
     throw new Error('অননুমোদিত অ্যাক্সেস');
   }
 
+  const payload = {
+    status,
+    shipmentId: options?.shipmentId,
+    courierName: options?.courierName,
+    trackingNumber: options?.trackingNumber,
+    estimatedDeliveryDate: options?.estimatedDeliveryDate,
+    note: options?.note,
+  };
+
   const response = await fetch(`${API_URL}/orders/seller/${orderId}`, {
     method: 'PUT',
     headers: {
       'Content-Type': 'application/json',
       Authorization: `Bearer ${token}`,
     },
-    body: JSON.stringify({ status }),
+    body: JSON.stringify(payload),
   });
 
   const data = await response.json().catch(() => ({}));
 
   if (!response.ok) {
     throw new Error(data.message || 'অর্ডার স্ট্যাটাস আপডেট করতে ব্যর্থ হয়েছে');
+  }
+
+  return data;
+};
+
+// Customer cancel order with optional reason
+export const cancelOrder = async (
+  orderId: string,
+  reason?: string,
+  tokenParam?: string
+) => {
+  const token =
+    tokenParam ||
+    (typeof window !== 'undefined' ? localStorage.getItem('token') : null);
+
+  if (!token) {
+    throw new Error('অননুমোদিত অ্যাক্সেস');
+  }
+
+  const response = await fetch(`${API_URL}/orders/${orderId}/cancel`, {
+    method: 'PUT',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({ reason }),
+  });
+
+  const data = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    throw new Error(data.message || 'অর্ডার বাতিল করতে সমস্যা হয়েছে');
+  }
+
+  return data;
+};
+
+// Customer request return on delivered order
+export const requestOrderReturn = async (
+  orderId: string,
+  reason: string,
+  shipmentId?: string,
+  tokenParam?: string
+) => {
+  const token =
+    tokenParam ||
+    (typeof window !== 'undefined' ? localStorage.getItem('token') : null);
+
+  if (!token) {
+    throw new Error('অননুমোদিত অ্যাক্সেস');
+  }
+
+  const response = await fetch(`${API_URL}/orders/${orderId}/return`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({ reason, shipmentId }),
+  });
+
+  const data = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    throw new Error(data.message || 'রিটার্ন অনুরোধ করতে সমস্যা হয়েছে');
+  }
+
+  return data;
+};
+
+// Get order stats
+export const getOrderStatusStats = async (tokenParam?: string) => {
+  const token =
+    tokenParam ||
+    (typeof window !== 'undefined' ? localStorage.getItem('token') : null);
+
+  if (!token) {
+    return { counts: {}, totalAmount: 0 };
+  }
+
+  const response = await fetch(`${API_URL}/orders/stats/summary`, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(data.message || 'পরিসংখ্যান লোড করতে ব্যর্থ হয়েছে');
   }
 
   return data;

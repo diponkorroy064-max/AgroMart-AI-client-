@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/Button";
 import { LayoutDashboard, LogOut, User } from "lucide-react";
-import { getRoleNameInBangla } from "@/constants/navigation";
+import { getRoleNameInBangla, formatShortName } from "@/constants/navigation";
 import { getFileUrl } from "@/lib/api/auth";
 
 export default function NavbarUserNav() {
@@ -14,8 +14,8 @@ export default function NavbarUserNav() {
   if (loading) {
     return (
       <div className="hidden sm:flex items-center gap-2">
-        <div className="h-9 w-20 bg-gray-100 rounded-xl animate-pulse" />
-        <div className="h-9 w-24 bg-gray-100 rounded-xl animate-pulse" />
+        <div className="h-9 w-20 bg-gray-100 dark:bg-gray-800 rounded-xl animate-pulse" />
+        <div className="h-9 w-24 bg-gray-100 dark:bg-gray-800 rounded-xl animate-pulse" />
       </div>
     );
   }
@@ -38,7 +38,7 @@ export default function NavbarUserNav() {
         <Link
           href={`/dashboard/${user.role}/profile`}
           title="প্রোফাইল দেখুন"
-          className="hidden lg:flex items-center gap-2.5 px-2 py-1 rounded-xl hover:bg-gray-100/70 transition group cursor-pointer"
+          className="hidden lg:flex items-center gap-2.5 px-2 py-1 rounded-xl hover:bg-gray-100/70 dark:hover:bg-gray-800/70 transition group cursor-pointer"
         >
           <div className="w-9 h-9 rounded-full bg-linear-to-br from-emerald-500 to-green-700 text-white flex items-center justify-center font-bold text-xs shadow-xs shrink-0 overflow-hidden">
             {user.avatar ? (
@@ -58,10 +58,10 @@ export default function NavbarUserNav() {
           </div>
 
           <div className="leading-tight pr-1">
-            <p className="text-xs font-bold text-gray-900 group-hover:text-emerald-700 truncate max-w-30 transition-colors">
-              {user.name}
+            <p className="text-xs font-bold text-gray-900 dark:text-gray-100 group-hover:text-emerald-700 dark:group-hover:text-emerald-400 truncate max-w-30 transition-colors">
+              {formatShortName(user.name)}
             </p>
-            <span className="text-[10px] font-medium text-gray-500">
+            <span className="text-[10px] font-medium text-gray-500 dark:text-gray-400">
               {getRoleNameInBangla(user.role)}
             </span>
           </div>
@@ -72,7 +72,7 @@ export default function NavbarUserNav() {
           onClick={logout}
           aria-label="লগআউট"
           title="লগআউট"
-          className="p-2 rounded-xl text-gray-400 hover:text-red-600 hover:bg-red-50 transition cursor-pointer"
+          className="p-2 rounded-xl text-gray-400 dark:text-gray-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 transition cursor-pointer"
         >
           <LogOut className="w-4 h-4" />
         </button>
@@ -86,7 +86,7 @@ export default function NavbarUserNav() {
         <Button
           variant="outline"
           size="sm"
-          className="border-gray-200 hover:border-emerald-500 text-gray-700 hover:text-emerald-700 font-semibold rounded-xl px-4 py-2 transition"
+          className="border-gray-200 dark:border-gray-700 hover:border-emerald-500 text-gray-700 dark:text-gray-200 hover:text-emerald-700 dark:hover:text-emerald-400 font-semibold rounded-xl px-4 py-2 transition"
         >
           লগইন
         </Button>

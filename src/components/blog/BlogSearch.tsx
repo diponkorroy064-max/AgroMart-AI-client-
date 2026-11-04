@@ -81,14 +81,14 @@ export function BlogSearch({
           value={searchTerm}
           onChange={(e) => handleSearch(e.target.value)}
           placeholder="বিষয় খুঁজুন (উদাঃ ছাগল পালন, সার প্রয়োগ, স্প্রিংকলার)..."
-          className="w-full pl-10 pr-9 py-2.5 text-sm bg-white border border-slate-200 rounded-xl text-slate-900 placeholder-slate-400 focus:outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/10 transition-all shadow-2xs"
+          className="w-full pl-10 pr-9 py-2.5 text-sm bg-white dark:bg-gray-800 border border-slate-200 dark:border-gray-700 rounded-xl text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-gray-500 focus:outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/10 transition-all shadow-2xs"
         />
 
         {searchTerm && (
           <button
             type="button"
             onClick={handleClear}
-            className="absolute right-3 p-1 rounded-md text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer"
+            className="absolute right-3 p-1 rounded-md text-slate-400 hover:text-slate-600 hover:bg-slate-100 dark:text-gray-400 dark:hover:text-gray-200 dark:hover:bg-gray-700 transition-colors cursor-pointer"
             aria-label="অনুসন্ধান মুছুন"
           >
             <X className="w-3.5 h-3.5" />

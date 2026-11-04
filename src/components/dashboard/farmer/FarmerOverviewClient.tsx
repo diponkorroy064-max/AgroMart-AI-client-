@@ -326,19 +326,29 @@ export default function FarmerOverviewClient({
                   >
                     <div className="space-y-1">
                       <div className="flex items-center gap-2">
-                        <span className="text-[11px] font-bold text-gray-400 dark:text-gray-500">
-                          {orderId}
-                        </span>
+                        <Link
+                          href={`/dashboard/farmer/orders/${order._id}`}
+                          className="hover:underline"
+                        >
+                          <span className="text-[11px] font-bold text-gray-500 hover:text-emerald-600 dark:text-gray-400 transition-colors">
+                            {orderId}
+                          </span>
+                        </Link>
                         <span
                           className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${statusClass}`}
                         >
                           {statusLabel}
                         </span>
                       </div>
-                      <h4 className="text-xs sm:text-sm font-bold text-gray-900 dark:text-white group-hover:text-emerald-700 dark:group-hover:text-emerald-400 transition-colors">
-                        {firstItem?.name || 'কৃষি পণ্য'}
-                        {otherItemsCount > 0 && ` (+${otherItemsCount} টি অন্যান্য)`}
-                      </h4>
+                      <Link
+                        href={`/dashboard/farmer/orders/${order._id}`}
+                        className="block"
+                      >
+                        <h4 className="text-xs sm:text-sm font-bold text-gray-900 dark:text-white group-hover:text-emerald-700 dark:group-hover:text-emerald-400 transition-colors">
+                          {firstItem?.name || 'কৃষি পণ্য'}
+                          {otherItemsCount > 0 && ` (+${otherItemsCount} টি অন্যান্য)`}
+                        </h4>
+                      </Link>
                       <p className="text-[11px] text-gray-500 dark:text-gray-400">
                         ক্যাশ অন ডেলিভারি • {new Date(order.createdAt).toLocaleDateString('bn-BD')}
                       </p>
@@ -349,10 +359,11 @@ export default function FarmerOverviewClient({
                         ৳ {order.totalAmount}
                       </span>
                       <Link
-                        href="/dashboard/farmer/orders"
-                        className="text-xs font-semibold px-3 py-1.5 rounded-lg border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-200 hover:border-emerald-600 hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors"
+                        href={`/dashboard/farmer/orders/${order._id}`}
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-200 hover:border-emerald-600 hover:text-emerald-700 dark:hover:text-emerald-400 hover:bg-emerald-50/50 dark:hover:bg-emerald-950/30 transition-colors cursor-pointer"
                       >
-                        ট্র্যাক করুন
+                        <Truck className="w-3.5 h-3.5" />
+                        <span>ট্র্যাক করুন</span>
                       </Link>
                     </div>
                   </div>

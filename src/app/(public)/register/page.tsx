@@ -10,9 +10,9 @@ export const metadata: Metadata = {
 
 export default function RegisterPage() {
   return (
-    <section className="min-h-screen bg-linear-to-br from-green-100 via-white to-green-50 py-12">
-      <div className="container mx-auto px-6">
-        <div className="grid lg:grid-cols-2 overflow-hidden rounded-3xl bg-white shadow-2xl">
+    <section className="min-h-screen bg-linear-to-br from-green-100 via-white to-green-50 dark:from-gray-950 dark:via-gray-900 dark:to-emerald-950/30 py-10 sm:py-14 transition-colors">
+      <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="grid lg:grid-cols-2 overflow-hidden rounded-3xl bg-white dark:bg-gray-900 border border-transparent dark:border-gray-800 shadow-2xl transition-colors">
           {/* Left Side: Server-rendered Branding */}
           <div className="hidden lg:flex flex-col justify-center bg-linear-to-br from-emerald-800 via-emerald-700 to-green-800 p-10 lg:p-12 text-white">
             <div className="flex items-center gap-3 mb-6">
@@ -55,10 +55,10 @@ export default function RegisterPage() {
 
             <div className="relative w-full h-52 lg:h-60 rounded-2xl overflow-hidden shadow-xl border border-white/20">
               <Image
-                src="https://images.unsplash.com/photo-1592982537447-7440770cbfc9?auto=format&fit=crop&w=900&q=80"
+                src="/auth/register-hero.jpg"
                 fill
                 sizes="(max-width: 1024px) 100vw, 50vw"
-                alt="Modern Agriculture and Farm Tech"
+                alt="আধুনিক কৃষি সম্প্রদায় ও নতুন উদ্যোক্তা"
                 priority
                 className="object-cover"
               />
@@ -69,15 +69,15 @@ export default function RegisterPage() {
           <div className="flex items-center justify-center p-8 lg:p-14">
             <div className="w-full max-w-md">
               <div className="text-center mb-8">
-                <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-green-100 mb-4">
-                  <Sprout className="text-green-600 h-8 w-8" />
+                <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-green-100 dark:bg-emerald-950/50 mb-4">
+                  <Sprout className="text-green-600 dark:text-emerald-400 h-8 w-8" />
                 </div>
 
-                <h1 className="text-xl sm:text-3xl lg:text-4xl font-extrabold text-gray-800">
+                <h1 className="text-xl sm:text-3xl lg:text-4xl font-extrabold text-gray-800 dark:text-white">
                   নতুন অ্যাকাউন্ট খুলুন
                 </h1>
 
-                <p className="text-gray-500 mt-2 text-sm">
+                <p className="text-gray-500 dark:text-gray-400 mt-2 text-sm">
                   কৃষি পণ্য সহজে কেনাবেচা করতে প্রয়োজনীয় তথ্য দিয়ে নিবন্ধন করুন।
                 </p>
               </div>

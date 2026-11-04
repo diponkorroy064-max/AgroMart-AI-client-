@@ -39,10 +39,10 @@ export function BlogCategoryNav({
             <Link
               key={cat.slug}
               href={href}
-              className={`px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium whitespace-nowrap transition-colors duration-150 ${
+              className={`px-4 py-2 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap transition-all duration-200 shadow-2xs select-none ${
                 isActive
-                  ? "bg-emerald-700 text-white shadow-xs font-semibold"
-                  : "bg-white text-slate-600 hover:text-emerald-700 hover:bg-emerald-50/70 border border-slate-200/80"
+                  ? "bg-emerald-600 dark:bg-emerald-600 text-white shadow-xs border border-emerald-500 dark:border-emerald-500"
+                  : "bg-white dark:bg-gray-900 text-gray-700 dark:text-gray-200 hover:text-emerald-700 dark:hover:text-emerald-400 hover:bg-emerald-50/80 dark:hover:bg-gray-800 border border-gray-200/80 dark:border-gray-800 hover:border-emerald-300 dark:hover:border-emerald-700/60"
               }`}
             >
               {cat.name}
