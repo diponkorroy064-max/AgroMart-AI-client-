@@ -1,6 +1,5 @@
 'use client';
-
-import React, { useEffect, useState, useCallback, useMemo } from 'react';
+import { useEffect, useState, useCallback, useMemo } from 'react';
 import withAuth from '@/hooks/withAuth';
 import DashboardHeader from '@/components/dashboard/DashboardHeader';
 import {
@@ -8,14 +7,10 @@ import {
   Search,
   RefreshCw,
   MapPin,
-  Calendar,
-  Truck,
   AlertCircle,
   User,
   Shield,
-  Eye,
-  CheckCircle2,
-  Clock,
+  Eye
 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { getAdminOrders } from '@/lib/api/admin';

@@ -20,6 +20,7 @@ import SidebarItem from './SidebarItem';
 import { useAuth } from '@/contexts/AuthContext';
 import { getRoleNameInBangla } from '@/constants/navigation';
 import { getFileUrl } from './ProfileEditModal';
+import Image from 'next/image';
 
 export interface SidebarProps {
   sidebarOpen?: boolean;
@@ -165,10 +166,10 @@ export default function Sidebar({
 
   const sidebarItems = getSidebarItems();
 
-  // Shared inner content of the fixed sidebar (Height is 100% full with scrollable navigation)
+  // Shared inner content of the fixed sidebar
   const renderSidebarContent = (isMobile: boolean = false) => (
     <div className="flex flex-col h-full w-full bg-white dark:bg-gray-900 select-none">
-      {/* 1. Clean Top Header with Section Title & Collapse/Close Button (No duplicate logo) */}
+      {/* Clean Top Header with Section */}
       <div className="h-16 px-4 border-b border-gray-200/80 dark:border-gray-800 flex items-center justify-between shrink-0">
         <div className="flex items-center gap-2">
           <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
@@ -208,7 +209,11 @@ export default function Sidebar({
             <div className="relative shrink-0">
               <div className="w-10 h-10 rounded-full bg-linear-to-tr from-emerald-600 to-green-500 text-white flex items-center justify-center font-bold text-sm shadow-xs ring-2 ring-emerald-300 dark:ring-emerald-700 overflow-hidden">
                 {user?.avatar ? (
-                  <img
+                  <Image
+                    width={40}
+                    height={40}
+                    priority
+                    loading="eager"
                     src={getFileUrl(user.avatar)}
                     alt={user.name || 'User'}
                     className="w-full h-full object-cover"
@@ -236,7 +241,7 @@ export default function Sidebar({
         </div>
       </div>
 
-      {/* 3. Navigation Links (Scrollable middle section) */}
+      {/* Navigation Links */}
       <div className="flex-1 overflow-y-auto px-3 py-2 space-y-1">
         <div className="px-3 py-1 text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wider">
           মূল মেন্যু
@@ -264,7 +269,7 @@ export default function Sidebar({
           মার্কেটপ্লেস
         </div>
 
-        {/* Back to main store (Single marketplace link) */}
+        {/* Back to main store */}
         <SidebarItem
           href="/products"
           label="মূল মার্কেটপ্লেস"
@@ -274,7 +279,7 @@ export default function Sidebar({
         />
       </div>
 
-      {/* 4. Logout Footer (Firmly pinned at the bottom of the full-height sidebar) */}
+      {/* 4. Logout Footer */}
       <div className="p-3.5 border-t border-gray-200/80 dark:border-gray-800 shrink-0 bg-white dark:bg-gray-900">
         <button
           type="button"
@@ -299,7 +304,7 @@ export default function Sidebar({
         />
       )}
 
-      {/* Mobile Drawer (Left Slide-in, full height) */}
+      {/* Mobile Drawer */}
       <aside
         className={`fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] h-screen shadow-2xl lg:hidden transition-transform duration-300 ease-in-out ${
           isMobileOpen ? 'translate-x-0' : '-translate-x-full'
@@ -308,7 +313,7 @@ export default function Sidebar({
         {renderSidebarContent(true)}
       </aside>
 
-      {/* Desktop Fixed Full-Height Sidebar (Stays fixed at left: 0, height: 100vh) */}
+      {/* Desktop Fixed Full-Height Sidebar */}
       <aside
         className={`hidden lg:block fixed top-0 left-0 bottom-0 h-screen z-40 w-64 xl:w-72 bg-white dark:bg-gray-900 border-r border-gray-200/80 dark:border-gray-800 transition-transform duration-300 ease-in-out ${
           isDesktopOpen ? 'translate-x-0' : '-translate-x-full pointer-events-none'

@@ -1,5 +1,4 @@
 'use client';
-
 import React, { useEffect, useState, useMemo, useCallback, useRef } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -791,7 +790,9 @@ const AdminBlogsClient = ({ initialBlogs = [] }: AdminBlogsClientProps) => {
                 {imagePreview ? (
                   <div className="relative rounded-2xl overflow-hidden border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 p-2.5">
                     <div className="relative h-44 sm:h-52 w-full rounded-xl overflow-hidden bg-slate-900/10">
-                      <img
+                      <Image
+                        width={100}
+                        height={100}
                         src={imagePreview}
                         alt="Blog Cover Preview"
                         className="w-full h-full object-cover"
@@ -893,7 +894,7 @@ const AdminBlogsClient = ({ initialBlogs = [] }: AdminBlogsClientProps) => {
                   value={formData.content}
                   onChange={(e) => setFormData({ ...formData, content: e.target.value })}
                   placeholder="বিস্তারিত অনুচ্ছেদ, চাষাবাদ বা খামার পরামর্শ লিখুন..."
-                  className="w-full px-3.5 py-2.5 text-xs sm:text-sm rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 font-mono text-xs"
+                  className="w-full px-3.5 py-2.5 text-xs sm:text-sm rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 font-mono"
                 />
               </div>
 

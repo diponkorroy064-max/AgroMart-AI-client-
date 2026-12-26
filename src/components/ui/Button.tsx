@@ -3,10 +3,10 @@ import React from "react";
 interface ButtonProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?:
-  | "default"
-  | "outline"
-  | "secondary"
-  | "destructive";
+    | "default"
+    | "outline"
+    | "secondary"
+    | "destructive";
   size?: "default" | "sm" | "lg" | "icon";
 }
 
@@ -18,16 +18,16 @@ export function Button({
 }: ButtonProps) {
   const variants = {
     default:
-      "bg-green-600 text-white hover:bg-green-700",
+      "bg-emerald-600 text-white hover:bg-emerald-700 dark:bg-emerald-600 dark:hover:bg-emerald-500 shadow-sm hover:shadow-md",
 
     outline:
-      "border border-green-600 text-green-600 hover:bg-green-50",
+      "border border-emerald-600 text-emerald-700 hover:bg-emerald-50 dark:border-emerald-500 dark:text-emerald-400 dark:hover:bg-emerald-950/50",
 
     secondary:
-      "bg-gray-100 text-gray-700 hover:bg-gray-200",
+      "bg-gray-100 text-gray-800 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700 border border-gray-200/70 dark:border-gray-700",
 
     destructive:
-      "bg-red-600 text-white hover:bg-red-700",
+      "bg-rose-600 text-white hover:bg-rose-700 dark:bg-rose-600 dark:hover:bg-rose-500 shadow-sm hover:shadow-md",
   };
 
   const sizes = {
@@ -49,9 +49,11 @@ export function Button({
         rounded-xl
         font-semibold
         transition-all
-        duration-300
-        shadow-md
-        hover:shadow-lg
+        duration-200
+        active:scale-[0.98]
+        focus-visible:outline-none
+        focus-visible:ring-2
+        focus-visible:ring-emerald-500/50
         disabled:opacity-50
         disabled:cursor-not-allowed
         cursor-pointer
@@ -63,4 +65,3 @@ export function Button({
     />
   );
 }
-

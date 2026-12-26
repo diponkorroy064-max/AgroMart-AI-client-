@@ -1,8 +1,8 @@
 'use client';
-
-import React, { useEffect, useState, useCallback, useMemo } from 'react';
+import { useEffect, useState, useCallback, useMemo } from 'react';
 import withAuth from '@/hooks/withAuth';
 import DashboardHeader from '@/components/dashboard/DashboardHeader';
+import Image from 'next/image';
 import {
   Users,
   Search,
@@ -10,7 +10,6 @@ import {
   Mail,
   Phone,
   MapPin,
-  Calendar,
   ShieldAlert,
   Store,
   Sprout,
@@ -19,9 +18,7 @@ import {
   AlertTriangle,
   CheckCircle2,
   X,
-  UserCheck,
   Loader2,
-  Check,
 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { useAuth } from '@/contexts/AuthContext';
@@ -43,7 +40,7 @@ interface IUserItem {
   createdAt?: string | Date;
 }
 
-// User Avatar component: Displays image if available, otherwise stylish letter avatar fallback
+// User Avatar component
 function UserAvatar({
   name,
   avatar,
@@ -63,7 +60,9 @@ function UserAvatar({
       <div
         className={`${className} rounded-full overflow-hidden shrink-0 border border-emerald-200 dark:border-emerald-800 bg-gray-100 dark:bg-gray-800 shadow-2xs`}
       >
-        <img
+        <Image
+          width={36}
+          height={36}
           src={getFileUrl(avatar)}
           alt={name || 'User'}
           className="w-full h-full object-cover"

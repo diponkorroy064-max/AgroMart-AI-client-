@@ -645,7 +645,7 @@ export default function SellerInventoryClient({
                               <button
                                 type="button"
                                 title="স্টক সমন্বয় করুন"
-                                onClick={() => handleOpenAdjust(product)}
+
                                 className="px-3 py-1.5 rounded-xl text-xs font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/50 hover:bg-emerald-100 dark:hover:bg-emerald-900 border border-emerald-200 dark:border-emerald-800 transition flex items-center gap-1 cursor-pointer"
                               >
                                 <PlusCircle className="w-3.5 h-3.5" />
@@ -655,7 +655,7 @@ export default function SellerInventoryClient({
                               <button
                                 type="button"
                                 title="ইনভেন্টরি সেটিংস"
-                                onClick={() => handleOpenSettings(product)}
+
                                 className="p-1.5 rounded-xl text-gray-500 hover:text-gray-800 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 border border-gray-200 dark:border-gray-700 transition cursor-pointer"
                               >
                                 <Settings2 className="w-4 h-4" />

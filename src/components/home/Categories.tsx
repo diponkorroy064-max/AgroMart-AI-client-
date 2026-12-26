@@ -17,6 +17,7 @@ import {
 import { getCategories } from "@/lib/api/category";
 import { ICategory } from "@/types/Category";
 import { categoriesData } from "@/data/home-data";
+import { MotionReveal } from "@/components/ui/MotionReveal";
 
 // Icon mapping for agricultural categories
 const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
@@ -114,8 +115,9 @@ export default async function Categories() {
   }
 
   return (
-    <section className="py-6 md:py-8 lg:py-10 bg-gray-50/70 dark:bg-gray-900/40 border-b border-gray-200 dark:border-gray-800 transition-colors">
+    <section className="py-12 md:py-16 bg-stone-50/70 dark:bg-gray-900/40 border-b border-gray-200 dark:border-gray-800 transition-colors">
       <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <MotionReveal>
         {/* Header */}
         <div className="text-center max-w-3xl mx-auto mb-10">
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 text-xs font-semibold mb-3 border border-emerald-200 dark:border-emerald-800">
@@ -200,6 +202,7 @@ export default async function Categories() {
             <ArrowRight className="w-4 h-4 text-gray-400 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 group-hover:translate-x-1 transition-transform" />
           </Link>
         </div>
+        </MotionReveal>
       </div>
     </section>
   );

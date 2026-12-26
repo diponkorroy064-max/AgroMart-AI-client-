@@ -30,6 +30,11 @@ import { IOrder } from '@/types/Order';
 import { IUser } from '@/types/auth';
 import { getSellerProducts } from '@/lib/api/product';
 import { getSellerOrders } from '@/lib/api/order';
+import {
+  HorizontalBarChartCard,
+  DonutProgressCard,
+} from '@/components/dashboard/DashboardAnalyticsChart';
+import { TableSkeleton } from '@/components/ui/Skeleton';
 
 const resolveImageUrl = (url?: string) => {
   if (!url) return '';
@@ -411,6 +416,71 @@ export default function SellerOverviewClient({
         </div>
       </div>
 
+      {/* Seller Visual Analytics */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <HorizontalBarChartCard
+          title="পণ্যের অনুমোদন ও স্টক চিত্র"
+          subtitle="লাইভ, পর্যালোচনাধীন ও বাতিলকৃত পণ্যের সংখ্যা"
+          totalLabel="মোট পণ্য"
+          data={[
+            {
+              label: 'অনুমোদিত ও লাইভ',
+              value: counts.approved || 0,
+              colorClass: 'bg-linear-to-r from-emerald-600 to-teal-500',
+              dotClass: 'bg-emerald-500',
+            },
+            {
+              label: 'পর্যালোচনাধীন',
+              value: counts.pending || 0,
+              colorClass: 'bg-linear-to-r from-amber-500 to-yellow-400',
+              dotClass: 'bg-amber-500',
+            },
+            {
+              label: 'বাতিলকৃত',
+              value: counts.rejected || 0,
+              colorClass: 'bg-linear-to-r from-rose-500 to-red-400',
+              dotClass: 'bg-rose-500',
+            },
+          ]}
+        />
+
+        <DonutProgressCard
+          title="অর্ডার সম্পন্নতার হার"
+          subtitle="ডেলিভারি সম্পন্ন বনাম চলমান অর্ডার"
+          centerValue={`${
+            orders.length > 0
+              ? Math.round((deliveredOrders.length / orders.length) * 100).toLocaleString('bn-BD')
+              : '০'
+          }%`}
+          centerLabel="সম্পন্ন হার"
+          segments={[
+            {
+              label: 'ডেলিভারি সম্পন্ন',
+              value: deliveredOrders.length,
+              stroke: '#10b981',
+              dotClass: 'bg-emerald-500',
+            },
+            {
+              label: 'চলমান ও অপেক্ষমান',
+              value: orders.filter(
+                (o) =>
+                  o.status === 'pending' ||
+                  o.status === 'confirmed' ||
+                  o.status === 'shipped'
+              ).length,
+              stroke: '#f59e0b',
+              dotClass: 'bg-amber-500',
+            },
+            {
+              label: 'বাতিলকৃত',
+              value: orders.filter((o) => o.status === 'cancelled').length,
+              stroke: '#f43f5e',
+              dotClass: 'bg-rose-500',
+            },
+          ]}
+        />
+      </div>
+
       {/* Main Content */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8">
         <div className="lg:col-span-2 space-y-6">
@@ -437,9 +507,8 @@ export default function SellerOverviewClient({
             </div>
 
             {loading ? (
-              <div className="p-8 text-center text-gray-400 text-sm">
-                <RefreshCw size={24} className="animate-spin mx-auto text-emerald-500 mb-2" />
-                <p>অর্ডার তথ্য লোড হচ্ছে...</p>
+              <div className="p-5">
+                <TableSkeleton rows={4} />
               </div>
             ) : orders.length === 0 ? (
               <div className="p-10 text-center">

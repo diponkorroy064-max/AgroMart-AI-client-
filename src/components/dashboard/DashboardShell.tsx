@@ -1,14 +1,39 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { Loader2 } from 'lucide-react';
+import { useAuth } from '@/contexts/AuthContext';
 import Sidebar from './Sidebar';
 import DashboardNavbar from './DashboardNavbar';
 
 export default function DashboardShell({ children }: { children: React.ReactNode }) {
+  const { user, token, loading } = useAuth();
+  const router = useRouter();
+
   // Desktop sidebar visibility (visible by default)
   const [sidebarOpen, setSidebarOpen] = useState(true);
   // Mobile drawer visibility (closed by default)
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  // Redirect unauthenticated users immediately to /login from any dashboard route
+  useEffect(() => {
+    if (!loading && (!token || !user)) {
+      router.replace('/login');
+    }
+  }, [loading, token, user, router]);
+
+  if (loading) {
+    return (
+      <div className="min-h-screen w-full flex items-center justify-center bg-gray-50/60 dark:bg-gray-950 text-gray-500 dark:text-gray-400">
+        <Loader2 className="w-6 h-6 animate-spin text-emerald-600" />
+      </div>
+    );
+  }
+
+  if (!token || !user) {
+    return null;
+  }
 
   // Toggle button handler for both desktop and mobile
   const handleToggleSidebar = () => {

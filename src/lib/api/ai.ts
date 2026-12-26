@@ -1,10 +1,8 @@
 import { AIShoppingResponse, AISuggestionPrompt } from "@/types/ai";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
+const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
-/**
- * Send user query to AI Shopping Assistant
- */
+// Send user query to AI Shopping Assistant
 export const sendAIChatMessage = async (
   message: string,
   history: Array<{ role: string; content: string }> = [],
@@ -40,9 +38,7 @@ export const sendAIChatMessage = async (
   return data;
 };
 
-/**
- * Get contextual prompt suggestions
- */
+// Get contextual prompt suggestions
 export const getAISuggestions = async (
   tokenParam?: string
 ): Promise<AISuggestionPrompt[]> => {
@@ -65,9 +61,7 @@ export const getAISuggestions = async (
   }
 };
 
-/**
- * Check AI service health & provider
- */
+// Check AI service health & provider
 export const getAIHealth = async () => {
   try {
     const response = await fetch(`${API_URL}/ai/health`);

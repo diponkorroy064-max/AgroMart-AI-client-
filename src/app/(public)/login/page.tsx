@@ -1,5 +1,4 @@
 import { Suspense } from "react";
-import Image from "next/image";
 import type { Metadata } from "next";
 import { Leaf, CheckCircle2, Bot, ShieldCheck } from "lucide-react";
 import LoginForm from "@/components/auth/LoginForm";
@@ -39,7 +38,7 @@ export default function LoginPage() {
           </p>
 
           {/* Key Value Points */}
-          <div className="space-y-2.5 mb-6">
+          <div className="space-y-2.5">
             <div className="flex items-center gap-3 text-xs sm:text-sm text-emerald-50 bg-white/5 backdrop-blur-xs px-3.5 py-2.5 rounded-xl border border-white/10">
               <CheckCircle2 className="w-4 h-4 text-emerald-300 shrink-0" />
               <span>প্রত্যয়িত বীজ, সার ও উন্নত কৃষি উপকরণ</span>
@@ -53,27 +52,16 @@ export default function LoginPage() {
               <span>যাচাইকৃত সরবরাহকারী ও নিরাপদ ডিজিটাল লেনদেন</span>
             </div>
           </div>
-
-          <div className="relative w-full h-52 lg:h-60 rounded-2xl overflow-hidden shadow-xl border border-white/20">
-            <Image
-              src="/auth/login-hero.jpg"
-              fill
-              sizes="(max-width: 1024px) 100vw, 50vw"
-              alt="স্মার্ট খামারি ও ডিজিটাল কৃষি প্রযুক্তি"
-              priority
-              className="object-cover"
-            />
-          </div>
         </div>
 
         {/* Right Side: Header & Interactive Form Leaf */}
         <div className="p-8 md:p-12 flex flex-col justify-center">
           <div className="mb-8">
-            <h2 className="text-xl sm:text-3xl lg:text-4xl font-extrabold text-gray-800">
-              অ্যাকাউন্টে লগইন করুন
+            <h2 className="text-xl sm:text-3xl lg:text-4xl font-extrabold text-gray-800 dark:text-white">
+            লগইন করুন
             </h2>
 
-            <p className="text-gray-500 mt-2">
+            <p className="text-gray-500 dark:text-gray-400 mt-2">
               আপনার নিবন্ধিত ইমেইল ও পাসওয়ার্ড দিয়ে এগিয়ে যান।
             </p>
           </div>

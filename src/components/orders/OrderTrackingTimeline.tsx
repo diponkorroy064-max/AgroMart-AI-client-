@@ -1,6 +1,5 @@
 'use client';
-
-import React, { useState } from 'react';
+import { useState } from 'react';
 import {
   Check,
   Clock,
@@ -14,7 +13,6 @@ import {
   ArrowLeftRight,
   Copy,
   Calendar,
-  Building2,
   FileText,
   User,
   ChevronDown,
@@ -85,7 +83,6 @@ export default function OrderTrackingTimeline({
   estimatedDeliveryDate,
   cancellationReason,
   returnReason,
-  orderNumber,
   showAuditLog = true,
 }: OrderTrackingTimelineProps) {
   const [copied, setCopied] = useState(false);
@@ -194,7 +191,7 @@ export default function OrderTrackingTimeline({
         </div>
       )}
 
-      {/* Primary Stepper (Horizontal on desktop, Vertical on mobile) */}
+      {/* Primary Stepper */}
       <div className="bg-white dark:bg-gray-800/90 rounded-2xl border border-gray-100 dark:border-gray-700 p-5 sm:p-6 shadow-xs">
         <h3 className="font-bold text-sm sm:text-base text-gray-900 dark:text-white mb-6 flex items-center gap-2">
           <span className="w-2.5 h-2.5 rounded-full bg-emerald-600 animate-pulse" />
@@ -205,10 +202,10 @@ export default function OrderTrackingTimeline({
         <div className="hidden lg:block">
           <div className="relative flex items-center justify-between">
             {/* Background connecting bar */}
-            <div className="absolute left-6 right-6 top-5 h-1 bg-gray-200 dark:bg-gray-700 -z-0" />
+            <div className="absolute left-6 right-6 top-5 h-1 bg-gray-200 dark:bg-gray-700 z-0" />
             {/* Active connecting bar */}
             <div
-              className="absolute left-6 top-5 h-1 bg-emerald-500 transition-all duration-500 -z-0"
+              className="absolute left-6 top-5 h-1 bg-emerald-500 transition-all duration-500 z-0"
               style={{
                 width: `${Math.min(100, Math.max(0, (currentStepIdx / (PRIMARY_STEPS.length - 1)) * 100))}%`,
               }}
@@ -223,7 +220,7 @@ export default function OrderTrackingTimeline({
               return (
                 <div
                   key={step.key}
-                  className="relative z-10 flex flex-col items-center text-center max-w-[120px]"
+                  className="relative z-10 flex flex-col items-center text-center max-w-30"
                 >
                   <div
                     className={`w-10 h-10 rounded-full flex items-center justify-center font-bold text-xs transition-all duration-300 ${

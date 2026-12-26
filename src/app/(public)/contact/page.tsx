@@ -23,7 +23,7 @@ export const metadata: Metadata = {
 
 export default function ContactPage() {
   return (
-    <div className="bg-white dark:bg-gray-900 min-h-screen">
+    <div className="bg-white dark:bg-gray-950 min-h-screen">
       <main className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
         {/* 1. Minimal Header */}
         <header className="max-w-2xl mx-auto text-center mb-10 sm:mb-14 border-b border-gray-200 dark:border-gray-800 pb-10 sm:pb-12">

@@ -1,5 +1,4 @@
 'use client';
-
 import React, { useEffect, useState, useCallback } from 'react';
 import Image from 'next/image';
 import withAuth from '@/hooks/withAuth';
@@ -8,8 +7,6 @@ import {
   Boxes,
   Package,
   Search,
-  PlusCircle,
-  Settings2,
   AlertTriangle,
   RefreshCw,
   History,
@@ -39,23 +36,14 @@ import {
   getInventoryAlerts,
   getInventoryReport,
 } from '@/lib/api/inventory';
+import { getCategories } from '@/lib/api/category';
+import { ICategory } from '@/types/Category';
 import InventorySummaryCards from '@/components/inventory/InventorySummaryCards';
 import StockAdjustModal from '@/components/inventory/StockAdjustModal';
 import InventorySettingsModal from '@/components/inventory/InventorySettingsModal';
 import StockMovementTable from '@/components/inventory/StockMovementTable';
 import InventoryAlertsView from '@/components/inventory/InventoryAlertsView';
 import InventoryReportView from '@/components/inventory/InventoryReportView';
-
-const CATEGORIES = [
-  'All',
-  'বীজ',
-  'সার ও অনুখাদ্য',
-  'বালাইনাশক ও কীটনাশক',
-  'কৃষি যন্ত্রপাতি ও যন্ত্রাংশ',
-  'পশুপালন ও ডেইরি উপকরণ',
-  'সেচ সরঞ্জাম',
-  'অন্যান্য কৃষি পণ্য',
-];
 
 const resolveImageUrl = (url?: string) => {
   if (!url) return '';
@@ -122,6 +110,7 @@ const AdminInventoryClient = ({ initialData = null }: AdminInventoryClientProps)
   const [loading, setLoading] = useState(!initialData);
 
   // Filters & Search
+  const [categories, setCategories] = useState<ICategory[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
@@ -131,6 +120,23 @@ const AdminInventoryClient = ({ initialData = null }: AdminInventoryClientProps)
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(initialData?.pagination?.totalPages || 1);
   const [totalCount, setTotalCount] = useState(initialData?.pagination?.total || 0);
+
+  // Load categories directly from database
+  useEffect(() => {
+    let active = true;
+    getCategories()
+      .then((res) => {
+        if (active && Array.isArray(res?.categories)) {
+          setCategories(res.categories);
+        }
+      })
+      .catch((err) => {
+        console.error('Failed to load categories:', err);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   // Movements Audit Log States
   const [movements, setMovements] = useState<IStockMovement[]>([]);
@@ -437,9 +443,9 @@ const AdminInventoryClient = ({ initialData = null }: AdminInventoryClientProps)
                   className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-xs sm:text-sm text-gray-800 dark:text-gray-200 outline-none focus:border-emerald-500 cursor-pointer"
                 >
                   <option value="All">সকল ক্যাটাগরি</option>
-                  {CATEGORIES.filter((c) => c !== 'All').map((cat) => (
-                    <option key={cat} value={cat}>
-                      {cat}
+                  {categories.map((cat) => (
+                    <option key={cat._id} value={cat.name}>
+                      {cat.name}
                     </option>
                   ))}
                 </select>
@@ -500,14 +506,13 @@ const AdminInventoryClient = ({ initialData = null }: AdminInventoryClientProps)
                     <th className="py-3 px-4 text-center">বিক্রয়যোগ্য (Avail.)</th>
                     <th className="py-3 px-4">মেয়াদোত্তীর্ণ</th>
                     <th className="py-3 px-4">স্ট্যাটাস</th>
-                    <th className="py-3 px-4 text-right">অ্যাডমিন পদক্ষেপ</th>
                   </tr>
                 </thead>
 
                 <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
                   {loading ? (
                     <tr>
-                      <td colSpan={10} className="py-12 text-center text-gray-400 dark:text-gray-500">
+                      <td colSpan={9} className="py-12 text-center text-gray-400 dark:text-gray-500">
                         <div className="inline-flex items-center gap-2">
                           <RefreshCw className="w-4 h-4 animate-spin text-emerald-600" />
                           <span>ইনভেন্টরি ডেটা লোড হচ্ছে...</span>
@@ -516,7 +521,7 @@ const AdminInventoryClient = ({ initialData = null }: AdminInventoryClientProps)
                     </tr>
                   ) : items.length === 0 ? (
                     <tr>
-                      <td colSpan={10} className="py-12 text-center text-gray-400 dark:text-gray-500">
+                      <td colSpan={9} className="py-12 text-center text-gray-400 dark:text-gray-500">
                         কোনো পণ্য পাওয়া যায়নি।
                       </td>
                     </tr>
@@ -666,30 +671,6 @@ const AdminInventoryClient = ({ initialData = null }: AdminInventoryClientProps)
                                 <CheckCircle2 className="w-3 h-3" /> পর্যাপ্ত
                               </span>
                             )}
-                          </td>
-
-                          {/* Admin Action Buttons */}
-                          <td className="py-3 px-4 whitespace-nowrap text-right">
-                            <div className="flex items-center justify-end gap-1.5">
-                              <button
-                                type="button"
-                                title="অ্যাডমিন স্টক সমন্বয়"
-                                onClick={() => handleOpenAdjust(product)}
-                                className="px-3 py-1.5 rounded-xl text-xs font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/50 hover:bg-emerald-100 dark:hover:bg-emerald-900 border border-emerald-200 dark:border-emerald-800 transition flex items-center gap-1 cursor-pointer"
-                              >
-                                <PlusCircle className="w-3.5 h-3.5" />
-                                <span>সমন্বয়</span>
-                              </button>
-
-                              <button
-                                type="button"
-                                title="ইনভেন্টরি সেটিংস পরিবর্তন"
-                                onClick={() => handleOpenSettings(product)}
-                                className="p-1.5 rounded-xl text-gray-500 hover:text-gray-800 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 border border-gray-200 dark:border-gray-700 transition cursor-pointer"
-                              >
-                                <Settings2 className="w-4 h-4" />
-                              </button>
-                            </div>
                           </td>
                         </tr>
                       );

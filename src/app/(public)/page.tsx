@@ -9,6 +9,8 @@ import HomeBlogs from "@/components/home/HomeBlogs";
 import Newsletter from "@/components/home/Newsletter";
 import CTA from "@/components/home/CTA";
 
+export const dynamic = "force-dynamic";
+
 export default function HomePage() {
   return (
     <div className="w-full">

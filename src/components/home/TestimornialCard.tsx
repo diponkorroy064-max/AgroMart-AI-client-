@@ -20,7 +20,7 @@ function RatingStars({ rating = 5 }: { rating?: number }) {
 const TestimornialCard = ({ item }: { item: TestimonialItem }) => {
   return (
     <div className="flex flex-col justify-between rounded-xl border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 p-5 shadow-2xs transition hover:shadow-xs hover:border-emerald-100 dark:hover:border-emerald-700">
-      {/* Header: Avatar, Name/Role and Rating in one compact row */}
+      {/* Header */}
       <div className="flex items-center justify-between gap-3 mb-3">
         <div className="flex items-center gap-3 min-w-0">
           <Image

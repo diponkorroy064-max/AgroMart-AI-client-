@@ -1,5 +1,4 @@
 'use client';
-
 import React, { useState, useMemo, useEffect } from 'react';
 import Image from 'next/image';
 import DashboardCard from '@/components/dashboard/DashboardCard';
@@ -9,6 +8,7 @@ import { Button } from '@/components/ui/Button';
 import { useCart } from '@/contexts/CartContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { getMyFavorites, removeFavorite } from '@/lib/api/favorite';
+import { getFileUrl } from '@/lib/api/auth';
 import {
   Heart,
   ShoppingCart,
@@ -158,94 +158,106 @@ export default function FarmerFavoritesClient({
             }}
           />
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+          <div className="space-y-4">
             {filteredProducts.map((product) => {
               const isAdded = addedIds[product._id];
+              const imageSrc =
+                getFileUrl(product.image) ||
+                'https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b';
 
               return (
                 <div
                   key={product._id}
-                  className="group relative flex flex-col rounded-2xl border border-gray-200/90 dark:border-gray-700/80 bg-white dark:bg-gray-800/90 overflow-hidden shadow-xs hover:shadow-md hover:border-emerald-300 dark:hover:border-emerald-600 transition-all duration-300"
+                  className="group relative flex flex-col sm:flex-row rounded-2xl border border-gray-200/90 dark:border-gray-700/80 bg-white dark:bg-gray-800/90 overflow-hidden shadow-xs hover:shadow-md hover:border-emerald-300 dark:hover:border-emerald-600 transition-all duration-300"
                 >
-                  {/* Product Image & Badges */}
-                  <div className="relative h-48 w-full bg-gray-100 dark:bg-gray-700 overflow-hidden">
+                  {/* Product Image (Left side on horizontal layout) */}
+                  <div className="relative w-full sm:w-44 md:w-52 h-44 sm:h-auto min-h-[140px] shrink-0 bg-gray-100 dark:bg-gray-700 overflow-hidden">
                     <Image
-                      width={400}
-                      height={300}
-                      src={product.image || 'https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b'}
+                      fill
+                      sizes="(max-width: 640px) 100vw, 208px"
+                      unoptimized={
+                        imageSrc.includes('localhost') || imageSrc.includes('127.0.0.1')
+                      }
+                      src={imageSrc}
                       alt={product.name}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      className="object-cover group-hover:scale-105 transition-transform duration-500"
                     />
 
                     {/* Category Badge */}
                     <span className="absolute top-3 left-3 bg-white/95 dark:bg-gray-900/90 backdrop-blur-xs text-emerald-800 dark:text-emerald-300 text-[11px] font-bold px-2.5 py-1 rounded-lg border border-emerald-200/80 dark:border-emerald-800 shadow-xs">
                       {product.category}
                     </span>
-
-                    {/* Remove from favorites button */}
-                    <button
-                      type="button"
-                      onClick={() => handleRemoveFavorite(product._id)}
-                      title="তালিকা থেকে মুছুন"
-                      aria-label="তালিকা থেকে মুছুন"
-                      className="absolute top-3 right-3 p-2 rounded-full bg-white/90 dark:bg-gray-900/90 text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/60 transition-colors shadow-xs cursor-pointer group/btn"
-                    >
-                      <Heart className="w-4 h-4 fill-rose-500" />
-                    </button>
                   </div>
 
-                  {/* Product Details */}
-                  <div className="p-4 flex-1 flex flex-col justify-between">
-                    <div>
-                      <div className="flex items-center gap-1.5 text-xs text-gray-500 dark:text-gray-400 mb-1">
-                        <Sprout className="w-3.5 h-3.5 text-emerald-600" />
-                        <span>বিক্রেতা: {product.seller?.name || 'অনুমোদিত ডিলার'}</span>
+                  {/* Product Details (Right side) */}
+                  <div className="p-4 sm:p-5 flex-1 flex flex-col sm:flex-row sm:items-center justify-between gap-4 min-w-0">
+                    <div className="min-w-0 flex-1 space-y-1.5">
+                      <div className="flex items-center gap-1.5 text-xs text-gray-500 dark:text-gray-400">
+                        <Sprout className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                        <span className="truncate">
+                          বিক্রেতা: {product.seller?.name || 'অনুমোদিত ডিলার'}
+                        </span>
                       </div>
 
-                      <h3 className="font-bold text-gray-900 dark:text-white text-base leading-snug line-clamp-1 group-hover:text-emerald-700 dark:group-hover:text-emerald-400 transition-colors">
+                      <h3 className="font-bold text-gray-900 dark:text-white text-base sm:text-lg leading-snug line-clamp-1 group-hover:text-emerald-700 dark:group-hover:text-emerald-400 transition-colors">
                         {product.name}
                       </h3>
 
-                      <p className="text-xs text-gray-500 dark:text-gray-400 line-clamp-2 mt-1.5 leading-relaxed">
+                      <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400 line-clamp-2 leading-relaxed">
                         {product.description}
                       </p>
                     </div>
 
-                    {/* Price & Action Row */}
-                    <div className="mt-4 pt-3 border-t border-gray-100 dark:border-gray-700/80 flex items-center justify-between gap-3">
-                      <div>
-                        <span className="text-[10px] text-gray-400 dark:text-gray-500 block">বর্তমান মূল্য</span>
-                        <span className="text-lg font-black text-emerald-700 dark:text-emerald-400">
+                    {/* Price & Actions (Right column on desktop) */}
+                    <div className="pt-3 sm:pt-0 sm:pl-5 border-t sm:border-t-0 sm:border-l border-gray-100 dark:border-gray-700/80 flex sm:flex-col items-center sm:items-end justify-between gap-3 shrink-0">
+                      <div className="sm:text-right">
+                        <span className="text-[10px] text-gray-400 dark:text-gray-500 block">
+                          বর্তমান মূল্য
+                        </span>
+                        <span className="text-lg sm:text-xl font-black text-emerald-700 dark:text-emerald-400">
                           ৳ {product.price.toLocaleString('bn-BD')}
                         </span>
                       </div>
 
-                      {/* Add to Cart Button */}
-                      <Button
-                        onClick={() => handleAddToCart(product)}
-                        disabled={product.quantity === 0}
-                        className={`px-4 py-2 rounded-xl text-xs font-semibold gap-1.5 transition-all shadow-xs cursor-pointer ${
-                          isAdded
-                            ? 'bg-emerald-600 text-white'
-                            : product.quantity === 0
-                            ? 'bg-gray-200 dark:bg-gray-700 text-gray-400 cursor-not-allowed'
-                            : 'bg-emerald-700 hover:bg-emerald-800 text-white'
-                        }`}
-                      >
-                        {isAdded ? (
-                          <>
-                            <CheckCircle2 className="w-3.5 h-3.5" />
-                            <span>যোগ হয়েছে</span>
-                          </>
-                        ) : product.quantity === 0 ? (
-                          <span>স্টক শেষ</span>
-                        ) : (
-                          <>
-                            <ShoppingCart className="w-3.5 h-3.5" />
-                            <span>কার্টে নিন</span>
-                          </>
-                        )}
-                      </Button>
+                      <div className="flex items-center gap-2">
+                        {/* Add to Cart Button */}
+                        <Button
+                          onClick={() => handleAddToCart(product)}
+                          disabled={product.quantity === 0}
+                          className={`px-4 py-2 rounded-xl text-xs font-semibold gap-1.5 transition-all shadow-xs cursor-pointer whitespace-nowrap ${
+                            isAdded
+                              ? 'bg-emerald-600 text-white'
+                              : product.quantity === 0
+                              ? 'bg-gray-200 dark:bg-gray-700 text-gray-400 cursor-not-allowed'
+                              : 'bg-emerald-700 hover:bg-emerald-800 text-white'
+                          }`}
+                        >
+                          {isAdded ? (
+                            <>
+                              <CheckCircle2 className="w-3.5 h-3.5" />
+                              <span>যোগ হয়েছে</span>
+                            </>
+                          ) : product.quantity === 0 ? (
+                            <span>স্টক শেষ</span>
+                          ) : (
+                            <>
+                              <ShoppingCart className="w-3.5 h-3.5" />
+                              <span>কার্টে নিন</span>
+                            </>
+                          )}
+                        </Button>
+
+                        {/* Remove from favorites button */}
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveFavorite(product._id)}
+                          title="তালিকা থেকে মুছুন"
+                          aria-label="তালিকা থেকে মুছুন"
+                          className="p-2 rounded-xl bg-rose-50 dark:bg-rose-950/50 text-rose-500 hover:bg-rose-100 dark:hover:bg-rose-900/60 border border-rose-200/80 dark:border-rose-800/60 transition-colors cursor-pointer shrink-0"
+                        >
+                          <Heart className="w-4 h-4 fill-rose-500" />
+                        </button>
+                      </div>
                     </div>
                   </div>
                 </div>

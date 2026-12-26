@@ -1,5 +1,4 @@
 'use client';
-
 import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import Image from 'next/image';
 import withAuth from '@/hooks/withAuth';
@@ -20,11 +19,6 @@ import {
   Layers,
   AlertTriangle,
   X,
-  ExternalLink,
-  Tag,
-  ArrowUpDown,
-  Eye,
-  EyeOff,
 } from 'lucide-react';
 import {
   ICategory,
@@ -77,7 +71,7 @@ const AdminCategoriesClient = ({ initialCategories = [] }: AdminCategoriesClient
   const [expandedCategories, setExpandedCategories] = useState<Record<string, boolean>>(() => {
     if (initialCategories.length > 0) {
       const initialExpand: Record<string, boolean> = {};
-      initialCategories.slice(0, 3).forEach((c) => {
+      initialCategories.forEach((c) => {
         initialExpand[c._id] = true;
       });
       return initialExpand;
@@ -125,6 +119,7 @@ const AdminCategoriesClient = ({ initialCategories = [] }: AdminCategoriesClient
 
   // Action feedback
   const [submitting, setSubmitting] = useState(false);
+  const [modalError, setModalError] = useState<string | null>(null);
   const [notification, setNotification] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
 
   const showNotification = (type: 'success' | 'error', message: string) => {
@@ -145,10 +140,10 @@ const AdminCategoriesClient = ({ initialCategories = [] }: AdminCategoriesClient
 
       setCategories(res.categories || []);
 
-      // Auto expand first 2 categories on initial load
+      // Auto expand all categories on initial load
       if (!isRefresh && res.categories?.length > 0) {
         const initialExpand: Record<string, boolean> = {};
-        res.categories.slice(0, 3).forEach((c) => {
+        res.categories.forEach((c) => {
           initialExpand[c._id] = true;
         });
         setExpandedCategories((prev) => ({ ...initialExpand, ...prev }));
@@ -287,6 +282,7 @@ const AdminCategoriesClient = ({ initialCategories = [] }: AdminCategoriesClient
   // Open Create Subcategory Modal
   const openCreateSubcategoryModal = (defaultCategoryId?: string) => {
     setEditingSubcategory(null);
+    setModalError(null);
     const initialCatId = defaultCategoryId || categories[0]?._id || '';
     setSubcategoryForm({
       categoryId: initialCatId,
@@ -302,6 +298,7 @@ const AdminCategoriesClient = ({ initialCategories = [] }: AdminCategoriesClient
   // Open Edit Subcategory Modal
   const openEditSubcategoryModal = (sub: ISubcategory) => {
     setEditingSubcategory(sub);
+    setModalError(null);
     setSubcategoryForm({
       categoryId: sub.categoryId,
       name: sub.name,
@@ -316,12 +313,13 @@ const AdminCategoriesClient = ({ initialCategories = [] }: AdminCategoriesClient
   // Save Subcategory (Create or Edit)
   const handleSaveSubcategory = async (e: React.FormEvent) => {
     e.preventDefault();
+    setModalError(null);
     if (!subcategoryForm.name.trim()) {
-      showNotification('error', 'সাব-ক্যাটাগরির নাম আবশ্যক');
+      setModalError('সাব-ক্যাটাগরির নাম আবশ্যক');
       return;
     }
     if (!subcategoryForm.categoryId) {
-      showNotification('error', 'প্যারেন্ট ক্যাটাগরি নির্বাচন করা আবশ্যক');
+      setModalError('প্যারেন্ট ক্যাটাগরি নির্বাচন করা আবশ্যক');
       return;
     }
 
@@ -334,10 +332,13 @@ const AdminCategoriesClient = ({ initialCategories = [] }: AdminCategoriesClient
         await createSubcategory(subcategoryForm.categoryId, subcategoryForm);
         showNotification('success', 'নতুন সাব-ক্যাটাগরি সফলভাবে তৈরি করা হয়েছে');
       }
+      setModalError(null);
       setSubcategoryModalOpen(false);
       loadCategories(true);
     } catch (err: any) {
-      showNotification('error', err?.message || 'সংরক্ষণ ব্যর্থ হয়েছে');
+      const msg = err?.message || 'সংরক্ষণ ব্যর্থ হয়েছে';
+      setModalError(msg);
+      showNotification('error', msg);
     } finally {
       setSubmitting(false);
     }
@@ -425,6 +426,7 @@ const AdminCategoriesClient = ({ initialCategories = [] }: AdminCategoriesClient
       setSubmitting(false);
     }
   };
+
 
   return (
     <div className="space-y-6 pb-12">
@@ -718,7 +720,7 @@ const AdminCategoriesClient = ({ initialCategories = [] }: AdminCategoriesClient
                       title="এই ক্যাটাগরিতে সাব-ক্যাটাগরি যোগ করুন"
                     >
                       <Plus className="w-3.5 h-3.5" />
-                      <span className="hidden sm:inline">+ সাব-ক্যাটাগরি</span>
+                      <span className="hidden sm:inline">সাব-ক্যাটাগরি</span>
                     </button>
 
                     {/* Edit Category CTA */}
@@ -790,7 +792,7 @@ const AdminCategoriesClient = ({ initialCategories = [] }: AdminCategoriesClient
                                 </h5>
                                 <button
                                   type="button"
-                                  onClick={() => handleToggleSubStatus(sub)}
+
                                   className={`text-[10px] font-bold px-2 py-0.5 rounded-full cursor-pointer transition ${
                                     sub.status === 'active'
                                       ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'
@@ -851,7 +853,7 @@ const AdminCategoriesClient = ({ initialCategories = [] }: AdminCategoriesClient
         )}
       </div>
 
-      {/* 5. Category Modal (Create / Edit) */}
+      {/* 5. Category Modal */}
       {categoryModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs select-none">
           <div className="bg-white dark:bg-gray-800 rounded-2xl w-full max-w-lg p-6 shadow-xl border border-gray-100 dark:border-gray-700 space-y-4">
@@ -977,7 +979,7 @@ const AdminCategoriesClient = ({ initialCategories = [] }: AdminCategoriesClient
         </div>
       )}
 
-      {/* 6. Subcategory Modal (Create / Edit) */}
+      {/* 6. Subcategory Modal */}
       {subcategoryModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs select-none">
           <div className="bg-white dark:bg-gray-800 rounded-2xl w-full max-w-lg p-6 shadow-xl border border-gray-100 dark:border-gray-700 space-y-4">
@@ -996,6 +998,13 @@ const AdminCategoriesClient = ({ initialCategories = [] }: AdminCategoriesClient
             </div>
 
             <form onSubmit={handleSaveSubcategory} className="space-y-4 text-xs sm:text-sm">
+              {modalError && (
+                <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-xs font-medium flex items-start gap-2">
+                  <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+                  <span>{modalError}</span>
+                </div>
+              )}
+
               <div>
                 <label className="block font-semibold text-gray-700 dark:text-gray-300 mb-1">
                   প্যারেন্ট ক্যাটাগরি (Parent Category) *
@@ -1106,7 +1115,7 @@ const AdminCategoriesClient = ({ initialCategories = [] }: AdminCategoriesClient
         </div>
       )}
 
-      {/* 7. Safe Delete Confirmation Modal */}
+      {/* Safe Delete Confirmation Modal */}
       {deleteModalState.isOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs select-none">
           <div className="bg-white dark:bg-gray-800 rounded-2xl w-full max-w-md p-6 shadow-xl border border-gray-100 dark:border-gray-700 space-y-4">

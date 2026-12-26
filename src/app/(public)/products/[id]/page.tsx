@@ -8,12 +8,16 @@ import {
   RefreshCw,
   PackageSearch,
 } from "lucide-react";
-import { getProductById } from "@/lib/api/product";
+import { getProductById, getAllProducts } from "@/lib/api/product";
 import { getFileUrl } from "@/lib/api/auth";
 import { Products } from "@/data/home-data";
 import { IProduct } from "@/types/Product";
 import { ProductAddToCart } from "@/components/products/ProductAddToCart";
 import { FavoriteButton } from "@/components/products/FavoriteButton";
+import { AskAIAboutProductButton } from "@/components/products/AskAIAboutProductButton";
+import { ProductCard } from "@/components/ui/ProductCard";
+
+export const dynamic = "force-dynamic";
 
 interface ProductDetailPageProps {
   params: Promise<{ id: string }>;
@@ -82,7 +86,7 @@ export default async function ProductDetailPage({
     product = null;
   }
 
-  // Fallback to static products if mock ID (prod-1, prod-2, etc.) or offline
+  // Fallback to static products 
   if (!product) {
     product = Products.find((p) => String(p._id) === String(id)) || null;
   }
@@ -172,8 +176,25 @@ export default async function ProductDetailPage({
       : []),
   ];
 
+  // Fetch related products on server (SSR)
+  let relatedProducts: IProduct[] = [];
+  try {
+    const relRes = await getAllProducts({ category: product.category, limit: 5 });
+    if (relRes?.products && Array.isArray(relRes.products)) {
+      relatedProducts = relRes.products
+        .filter((p) => String(p._id) !== String(product!._id))
+        .slice(0, 4);
+    }
+  } catch {
+    relatedProducts = [];
+  }
+
+  const productImgSrc = getFileUrl(product.image) || product.image || "/placeholder.png";
+  const isLocalProductImg =
+    productImgSrc.includes("localhost") || productImgSrc.includes("127.0.0.1");
+
   return (
-    <div className="bg-white dark:bg-gray-900 min-h-screen">
+    <div className="bg-white dark:bg-gray-950 min-h-screen transition-colors">
       <main className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
         {/* Back Navigation Link */}
         <div className="mb-6">
@@ -186,15 +207,16 @@ export default async function ProductDetailPage({
         </div>
 
         {/* Product Card Container */}
-        <div className="bg-white dark:bg-gray-800/60 rounded-3xl border border-gray-200/80 dark:border-gray-700/80 p-6 sm:p-10 shadow-2xs">
+        <div className="bg-white dark:bg-gray-900 rounded-3xl border border-gray-200/80 dark:border-gray-800 p-6 sm:p-10 shadow-2xs">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12 items-start">
             {/* Left: Product Image */}
-            <div className="relative aspect-square w-full rounded-2xl overflow-hidden bg-gray-50 dark:bg-gray-900 border border-gray-200/70 dark:border-gray-700/70">
+            <div className="relative aspect-square w-full rounded-2xl overflow-hidden bg-gray-50 dark:bg-gray-800 border border-gray-200/70 dark:border-gray-700/70">
               <Image
-                src={getFileUrl(product.image) || product.image || "/placeholder.png"}
+                src={productImgSrc}
                 alt={product.name}
                 fill
                 priority
+                unoptimized={isLocalProductImg}
                 sizes="(max-width: 768px) 100vw, 50vw"
                 className="object-cover"
               />
@@ -263,9 +285,10 @@ export default async function ProductDetailPage({
                 </div>
               </div>
 
-              {/* Add to Cart Interactive Component */}
+              {/* Add to Cart Interactive Component & AI Product Q&A */}
               <div className="pt-2">
                 <ProductAddToCart product={product} />
+                <AskAIAboutProductButton productName={product.name} />
               </div>
 
               {/* Trust Badges (Mapped) */}
@@ -283,6 +306,28 @@ export default async function ProductDetailPage({
             </div>
           </div>
         </div>
+
+        {/* Related Products (SSR) */}
+        {relatedProducts.length > 0 && (
+          <section className="mt-12 sm:mt-16">
+            <div className="flex items-center justify-between gap-4 mb-6">
+              <h2 className="text-xl sm:text-2xl font-extrabold text-gray-900 dark:text-white tracking-tight">
+                একই ক্যাটাগরির আরও পণ্য
+              </h2>
+              <Link
+                href={`/products?category=${encodeURIComponent(product.category)}`}
+                className="text-xs sm:text-sm font-semibold text-emerald-700 dark:text-emerald-400 hover:underline"
+              >
+                সব দেখুন →
+              </Link>
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
+              {relatedProducts.map((rel) => (
+                <ProductCard key={String(rel._id)} product={rel} />
+              ))}
+            </div>
+          </section>
+        )}
       </main>
     </div>
   );

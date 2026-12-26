@@ -1,6 +1,4 @@
 "use client";
-
-import React from "react";
 import Link from "next/link";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/Button";
@@ -72,9 +70,9 @@ export default function NavbarUserNav() {
           onClick={logout}
           aria-label="লগআউট"
           title="লগআউট"
-          className="p-2 rounded-xl text-gray-400 dark:text-gray-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 transition cursor-pointer"
+          className="p-2.5 rounded-2xl bg-gray-50 hover:bg-red-50 text-red-600 hover:text-red-700 dark:bg-gray-800/90 dark:hover:bg-red-950/40 dark:text-red-400 dark:hover:text-red-300 border border-gray-200/70 dark:border-gray-700 hover:border-red-300 dark:hover:border-red-500 transition-all duration-200 shadow-xs group shrink-0 cursor-pointer"
         >
-          <LogOut className="w-4 h-4" />
+          <LogOut className="w-5 h-5 group-hover:scale-110 transition-transform duration-200" />
         </button>
       </div>
     );

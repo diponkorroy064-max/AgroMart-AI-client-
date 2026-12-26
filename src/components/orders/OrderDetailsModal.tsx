@@ -1,6 +1,5 @@
 'use client';
-
-import React, { useState } from 'react';
+import { useState } from 'react';
 import {
   X,
   Package,
@@ -13,14 +12,35 @@ import {
   XCircle,
   Truck,
 } from 'lucide-react';
-import { IOrder, ISellerShipment, OrderStatus } from '@/types/Order';
+import { IOrder, ISellerShipment } from '@/types/Order';
 import OrderStatusBadge from './OrderStatusBadge';
 import OrderTrackingTimeline from './OrderTrackingTimeline';
 import OrderCancelModal from './OrderCancelModal';
 import OrderReturnModal from './OrderReturnModal';
 import { Button } from '@/components/ui/Button';
 import { cancelOrder, requestOrderReturn } from '@/lib/api/order';
+import { getFileUrl } from '@/lib/api/auth';
 import { useAuth } from '@/contexts/AuthContext';
+
+function OrderItemThumbnail({ image, name }: { image?: string; name: string }) {
+  const [hasError, setHasError] = useState(false);
+  const src = image && !hasError ? getFileUrl(image) : '';
+
+  return (
+    <div className="w-12 h-12 rounded-xl overflow-hidden border border-gray-100 dark:border-gray-700 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 flex items-center justify-center shrink-0">
+      {src ? (
+        <img
+          src={src}
+          alt={name}
+          className="w-full h-full object-cover"
+          onError={() => setHasError(true)}
+        />
+      ) : (
+        <Package size={20} />
+      )}
+    </div>
+  );
+}
 
 interface OrderDetailsModalProps {
   order: IOrder | null;
@@ -145,7 +165,7 @@ export default function OrderDetailsModal({
             </div>
           )}
 
-          {/* Modal Body Content (Scrollable) */}
+          {/* Modal Body Content */}
           <div className="p-5 sm:p-7 overflow-y-auto space-y-6 flex-1">
             {/* Multi-Vendor Shipment Selector Tabs */}
             {hasMultipleShipments && (
@@ -237,17 +257,7 @@ export default function OrderDetailsModal({
                     className="py-3 first:pt-0 last:pb-0 flex items-center justify-between text-xs sm:text-sm"
                   >
                     <div className="flex items-center gap-3.5 min-w-0 pr-4">
-                      {item.image ? (
-                        <img
-                          src={item.image}
-                          alt={item.name}
-                          className="w-12 h-12 rounded-xl object-cover border border-gray-100 dark:border-gray-700 shrink-0"
-                        />
-                      ) : (
-                        <div className="w-12 h-12 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 flex items-center justify-center shrink-0">
-                          <Package size={20} />
-                        </div>
-                      )}
+                      <OrderItemThumbnail image={item.image} name={item.name} />
                       <div className="min-w-0 truncate">
                         <p className="font-bold text-gray-900 dark:text-white truncate">
                           {item.name}

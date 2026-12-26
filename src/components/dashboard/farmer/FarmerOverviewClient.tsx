@@ -22,6 +22,7 @@ import {
   ChevronRight,
   ExternalLink,
 } from 'lucide-react';
+import { HorizontalBarChartCard } from '@/components/dashboard/DashboardAnalyticsChart';
 
 interface CategoryShortcut {
   title: string;
@@ -219,6 +220,33 @@ export default function FarmerOverviewClient({
           );
         })}
       </div>
+
+      {/* Order Status Visual Progress */}
+      <HorizontalBarChartCard
+        title="আমার অর্ডার পরিসংখ্যান"
+        subtitle="মোট, চলমান ও সম্পন্ন অর্ডারের সারসংক্ষেপ"
+        totalLabel="মোট অর্ডার"
+        data={[
+          {
+            label: 'ডেলিভারি সম্পন্ন',
+            value: orders.filter((o) => o.status === 'delivered').length,
+            colorClass: 'bg-linear-to-r from-emerald-600 to-teal-500',
+            dotClass: 'bg-emerald-500',
+          },
+          {
+            label: 'চলমান ও অপেক্ষমান',
+            value: inTransitCount,
+            colorClass: 'bg-linear-to-r from-amber-500 to-yellow-400',
+            dotClass: 'bg-amber-500',
+          },
+          {
+            label: 'বাতিলকৃত',
+            value: orders.filter((o) => o.status === 'cancelled').length,
+            colorClass: 'bg-linear-to-r from-rose-500 to-red-400',
+            dotClass: 'bg-rose-500',
+          },
+        ]}
+      />
 
       {/* Quick Category Discovery Tiles */}
       <div className="space-y-3">

@@ -1,5 +1,4 @@
 'use client';
-
 import React, { useState, useEffect, useRef } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { updateUserProfile, uploadAuthFile } from '@/lib/api/auth';
@@ -14,13 +13,11 @@ import {
   Loader2,
   Lock,
   User,
-  Phone,
-  MapPin,
   ExternalLink,
-  Trash2,
-  Sparkles,
+  Trash2
 } from 'lucide-react';
 import { getRoleNameInBangla } from '@/constants/navigation';
+import Image from 'next/image';
 
 export interface ProfileEditModalProps {
   isOpen: boolean;
@@ -243,7 +240,11 @@ export default function ProfileEditModal({
                 <div className="relative group shrink-0">
                   <div className="w-20 h-20 rounded-full border-3 border-emerald-500 overflow-hidden bg-emerald-50 dark:bg-gray-700 flex items-center justify-center shadow-xs">
                     {formData.avatar ? (
-                      <img
+                      <Image
+                        width={80}
+                        height={80}
+                        priority
+                        loading="eager"
                         src={getFileUrl(formData.avatar)}
                         alt="Profile Avatar"
                         className="w-full h-full object-cover"

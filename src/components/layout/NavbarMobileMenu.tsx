@@ -1,5 +1,4 @@
 "use client";
-
 import { useState, useEffect, useSyncExternalStore, useCallback } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
@@ -29,7 +28,7 @@ export default function NavbarMobileMenu() {
   const [prevPathname, setPrevPathname] = useState(pathname);
   const { user, logout } = useAuth();
 
-  // Standard React hook to detect client hydration without cascading effect
+  // Standard React hook
   const mounted = useSyncExternalStore(
     () => () => { },
     () => true,

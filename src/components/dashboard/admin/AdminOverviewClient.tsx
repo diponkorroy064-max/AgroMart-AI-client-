@@ -1,6 +1,5 @@
 'use client';
-
-import React, { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import withAuth from '@/hooks/withAuth';
@@ -30,6 +29,11 @@ import {
   updateProductStatusByAdmin,
   AdminDashboardStats,
 } from '@/lib/api/admin';
+import {
+  HorizontalBarChartCard,
+  DonutProgressCard,
+} from '@/components/dashboard/DashboardAnalyticsChart';
+import { TableSkeleton } from '@/components/ui/Skeleton';
 
 // Safe image URL resolver
 const resolveImageUrl = (url?: string) => {
@@ -340,6 +344,79 @@ function AdminOverviewClient({
         </div>
       </div>
 
+      {/* Visual Analytics Charts Row */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <HorizontalBarChartCard
+          title="ব্যবহারকারী ও পণ্য বিশ্লেষণ"
+          subtitle="রোল ভিত্তিক ব্যবহারকারী ও অনুমোদন স্ট্যাটাস"
+          totalLabel="মোট এন্ট্রি"
+          data={[
+            {
+              label: 'কৃষক (Farmer)',
+              value: stats?.users?.farmers || 0,
+              colorClass: 'bg-linear-to-r from-emerald-500 to-teal-500',
+              dotClass: 'bg-emerald-500',
+            },
+            {
+              label: 'বিক্রেতা (Seller)',
+              value: stats?.users?.sellers || 0,
+              colorClass: 'bg-linear-to-r from-blue-500 to-indigo-500',
+              dotClass: 'bg-blue-500',
+            },
+            {
+              label: 'অনুমোদিত পণ্য',
+              value: stats?.products?.approved || 0,
+              colorClass: 'bg-linear-to-r from-emerald-600 to-emerald-400',
+              dotClass: 'bg-emerald-600',
+            },
+            {
+              label: 'পর্যালোচনাধীন পণ্য',
+              value: stats?.products?.pending || 0,
+              colorClass: 'bg-linear-to-r from-amber-500 to-yellow-400',
+              dotClass: 'bg-amber-500',
+            },
+          ]}
+        />
+
+        <DonutProgressCard
+          title="অর্ডার ডেলিভারি সাফল্যের হার"
+          subtitle="সম্পন্ন ও চলমান অর্ডারের তুলনামূলক চিত্র"
+          centerValue={`${
+            (stats?.orders?.total || 0) > 0
+              ? Math.round(
+                  ((stats?.orders?.delivered || 0) / (stats?.orders?.total || 1)) * 100
+                ).toLocaleString('bn-BD')
+              : '০'
+          }%`}
+          centerLabel="সম্পন্ন হার"
+          segments={[
+            {
+              label: 'ডেলিভারি সম্পন্ন',
+              value: stats?.orders?.delivered || 0,
+              stroke: '#10b981',
+              dotClass: 'bg-emerald-500',
+            },
+            {
+              label: 'চলমান / অপেক্ষমান',
+              value: stats?.orders?.pending || 0,
+              stroke: '#f59e0b',
+              dotClass: 'bg-amber-500',
+            },
+            {
+              label: 'অন্যান্য',
+              value: Math.max(
+                0,
+                (stats?.orders?.total || 0) -
+                  (stats?.orders?.delivered || 0) -
+                  (stats?.orders?.pending || 0)
+              ),
+              stroke: '#6366f1',
+              dotClass: 'bg-indigo-500',
+            },
+          ]}
+        />
+      </div>
+
       {/* 4. Main 2-Column Minimalist Content */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8">
         {/* Left Column (2 cols): Pending Approvals & Recent Orders */}
@@ -367,9 +444,8 @@ function AdminOverviewClient({
             </div>
 
             {loading ? (
-              <div className="p-8 text-center text-gray-400 text-sm">
-                <RefreshCw size={24} className="animate-spin mx-auto text-emerald-500 mb-2" />
-                <p>পণ্য যাচাই তালিকা লোড হচ্ছে...</p>
+              <div className="p-5">
+                <TableSkeleton rows={4} />
               </div>
             ) : pendingProducts.length === 0 ? (
               <div className="p-10 text-center space-y-2">
@@ -484,9 +560,8 @@ function AdminOverviewClient({
             </div>
 
             {loading ? (
-              <div className="p-8 text-center text-gray-400 text-sm">
-                <RefreshCw size={24} className="animate-spin mx-auto text-emerald-500 mb-2" />
-                <p>অর্ডার লোড হচ্ছে...</p>
+              <div className="p-5">
+                <TableSkeleton rows={4} />
               </div>
             ) : recentOrders.length === 0 ? (
               <div className="p-8 text-center text-xs text-gray-400">

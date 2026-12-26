@@ -50,7 +50,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
           const parsed = JSON.parse(storedUser);
           setUser(parsed);
 
-          // Synchronize fresh user profile (including avatar) in background
+          // Synchronize fresh user profile
           getMe(storedToken)
             .then((freshUser) => {
               if (freshUser && freshUser._id) {
@@ -98,6 +98,12 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       localStorage.removeItem("user");
     } catch {
       // Ignore
+    }
+
+    if (typeof window !== "undefined") {
+      if (window.location.pathname.startsWith("/dashboard")) {
+        window.location.replace("/login");
+      }
     }
   };
 

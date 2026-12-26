@@ -1,8 +1,5 @@
 import type { LucideIcon } from "lucide-react";
 import {
-  Leaf,
-  Apple,
-  Wheat,
   Sprout,
   FlaskConical,
   Bug,
@@ -28,10 +25,10 @@ import {
 } from "lucide-react";
 import { IProduct } from "@/types/Product";
 
-// Re-export BLOG_POSTS for consistency
+// Re-export
 export { BLOG_POSTS } from "@/constants/blogData";
 
-// 1. Hero Section Data
+// Hero Section Data
 export interface TrendingSearch {
   label: string;
   query: string;
@@ -46,7 +43,7 @@ export const trendingSearches: TrendingSearch[] = [
   { label: "স্ল্যাট ম্যাট", query: "স্ল্যাট", category: "agricultural-machinery" },
 ];
 
-// 2. Categories Section Data
+// Categories Section Data
 export interface CategoryItem {
   name: string;
   productCount: string;

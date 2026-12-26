@@ -1,4 +1,4 @@
-import { Home, Package, BookOpen, Info, PhoneCall, Bot } from "lucide-react";
+import { Home, Package, BookOpen, Info, PhoneCall } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
 export interface NavItem {
@@ -31,10 +31,7 @@ export const getRoleNameInBangla = (role?: string): string => {
 export const SITE_HOTLINE = "০১৯৮৮৮৮৩১০২";
 export const SITE_HOTLINE_HOURS = "সকাল ৯টা – রাত ৮টা";
 
-/**
- * Formats a full name into abbreviated short form for compact UI
- * e.g. "Diponkor Roy" -> "D. Roy"
- */
+//  * Formats a full name
 export const formatShortName = (fullName?: string | null): string => {
   if (!fullName) return "";
   const parts = fullName.trim().split(/\s+/).filter(Boolean);

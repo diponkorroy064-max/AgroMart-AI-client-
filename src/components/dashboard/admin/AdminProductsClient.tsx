@@ -3,10 +3,14 @@ import { useEffect, useState, useCallback } from 'react';
 import withAuth from '@/hooks/withAuth';
 import DashboardHeader from '@/components/dashboard/DashboardHeader';
 import DashboardCard from '@/components/dashboard/DashboardCard';
-import { CheckCircle2, XCircle, Clock, RefreshCw, Search } from 'lucide-react';
+import { CheckCircle2, XCircle, Clock, RefreshCw, Search, Edit2, Package } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { IProduct, ProductStatus } from '@/types/Product';
 import { getAdminProducts, updateProductStatusByAdmin } from '@/lib/api/admin';
+import { getFileUrl } from '@/lib/api/auth';
+import AdminProductEditModal from './AdminProductEditModal';
+import { TableSkeleton } from '@/components/ui/Skeleton';
+import Image from 'next/image';
 
 interface AdminProductsClientProps {
   initialProducts?: IProduct[];
@@ -24,6 +28,7 @@ function AdminProductsClient({ initialProducts = [], initialTotal = 0 }: AdminPr
   const [activeTab, setActiveTab] = useState<'all' | 'pending' | 'approved' | 'rejected'>('all');
   const [search, setSearch] = useState('');
   const [updatingId, setUpdatingId] = useState<string | null>(null);
+  const [editingProduct, setEditingProduct] = useState<IProduct | null>(null);
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
   const loadProducts = useCallback(async () => {
@@ -157,10 +162,7 @@ function AdminProductsClient({ initialProducts = [], initialTotal = 0 }: AdminPr
 
       <DashboardCard title="সকল কৃষি পণ্য ও উপকরণের তালিকা">
         {loading ? (
-          <div className="py-12 text-center text-sm text-gray-500 flex flex-col items-center justify-center gap-2">
-            <RefreshCw size={20} className="animate-spin text-emerald-600" />
-            <span>পণ্য তালিকা লোড হচ্ছে...</span>
-          </div>
+          <TableSkeleton rows={6} />
         ) : products.length === 0 ? (
           <div className="py-12 text-center text-sm text-gray-500">
             কোনো পণ্য পাওয়া যায়নি
@@ -186,8 +188,27 @@ function AdminProductsClient({ initialProducts = [], initialTotal = 0 }: AdminPr
                     className="hover:bg-gray-50 dark:hover:bg-gray-700/50 transition"
                   >
                     <td className="px-4 py-3">
-                      <p className="font-bold text-gray-900 dark:text-white">{item.name}</p>
-                      <p className="text-xs text-gray-400">আইডি: {String(item._id).slice(-6)}</p>
+                      <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 rounded-lg overflow-hidden bg-gray-100 dark:bg-gray-700 border border-gray-200/70 dark:border-gray-600 shrink-0 flex items-center justify-center">
+                          {item.image ? (
+                            <Image
+                              width={40}
+                              height={40}
+                              src={getFileUrl(item.image)}
+                              alt={item.name}
+                              className="w-full h-full object-cover"
+                            />
+                          ) : (
+                            <Package size={16} className="text-gray-400" />
+                          )}
+                        </div>
+                        <div className="min-w-0">
+                          <p className="font-bold text-gray-900 dark:text-white truncate max-w-50">
+                            {item.name}
+                          </p>
+                          <p className="text-xs text-gray-400">আইডি: {String(item._id).slice(-6)}</p>
+                        </div>
+                      </div>
                     </td>
                     <td className="px-4 py-3 text-xs">
                       <span className="font-semibold text-gray-800 dark:text-gray-200">{item.category}</span>
@@ -203,15 +224,26 @@ function AdminProductsClient({ initialProducts = [], initialTotal = 0 }: AdminPr
                     <td className="px-4 py-3 font-bold text-green-700">৳ {item.price}</td>
                     <td className="px-4 py-3 text-xs">{item.quantity} টি</td>
                     <td className="px-4 py-3">{renderBadge(item.status)}</td>
-                    <td className="px-4 py-3 text-right space-x-2">
+                    <td className="px-4 py-3 text-right whitespace-nowrap space-x-1.5">
+                      <button
+                        type="button"
+                        onClick={() => setEditingProduct(item)}
+                        className="inline-flex items-center justify-center p-2 rounded-lg bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-400 hover:bg-blue-100 dark:hover:bg-blue-900/50 transition cursor-pointer"
+                        title="পণ্য আপডেট করুন"
+                        aria-label="পণ্য আপডেট করুন"
+                      >
+                        <Edit2 size={15} />
+                      </button>
                       {item.status !== 'approved' && (
                         <button
                           type="button"
                           disabled={updatingId === String(item._id)}
                           onClick={() => handleStatusChange(String(item._id), 'approved')}
-                          className="px-2.5 py-1 rounded-md bg-green-50 text-green-700 text-xs font-bold hover:bg-green-100 transition cursor-pointer"
+                          className="inline-flex items-center justify-center p-2 rounded-lg bg-green-50 text-green-700 dark:bg-green-950/40 dark:text-green-400 hover:bg-green-100 dark:hover:bg-green-900/50 transition cursor-pointer disabled:opacity-50"
+                          title="অনুমোদন করুন"
+                          aria-label="অনুমোদন করুন"
                         >
-                          অনুমোদন
+                          <CheckCircle2 size={15} />
                         </button>
                       )}
                       {item.status !== 'rejected' && (
@@ -219,9 +251,11 @@ function AdminProductsClient({ initialProducts = [], initialTotal = 0 }: AdminPr
                           type="button"
                           disabled={updatingId === String(item._id)}
                           onClick={() => handleStatusChange(String(item._id), 'rejected')}
-                          className="px-2.5 py-1 rounded-md bg-rose-50 text-rose-700 text-xs font-bold hover:bg-rose-100 transition cursor-pointer"
+                          className="inline-flex items-center justify-center p-2 rounded-lg bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-400 hover:bg-rose-100 dark:hover:bg-rose-900/50 transition cursor-pointer disabled:opacity-50"
+                          title="বাতিল করুন"
+                          aria-label="বাতিল করুন"
                         >
-                          বাতিল
+                          <XCircle size={15} />
                         </button>
                       )}
                     </td>
@@ -232,6 +266,17 @@ function AdminProductsClient({ initialProducts = [], initialTotal = 0 }: AdminPr
           </div>
         )}
       </DashboardCard>
+
+      {/* Product Update Modal */}
+      <AdminProductEditModal
+        isOpen={Boolean(editingProduct)}
+        product={editingProduct}
+        onClose={() => setEditingProduct(null)}
+        onSaved={() => {
+          setMessage({ type: 'success', text: 'পণ্যটি সফলভাবে আপডেট করা হয়েছে' });
+          loadProducts();
+        }}
+      />
     </div>
   );
 }

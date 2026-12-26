@@ -6,6 +6,7 @@ import { ShoppingCart, Check, ExternalLink, Package, Store } from 'lucide-react'
 import { AIShoppingProduct } from '@/types/ai';
 import { useCart } from '@/contexts/CartContext';
 import { IProduct } from '@/types/Product';
+import { getFileUrl } from '@/lib/api/auth';
 
 interface AIProductCardProps {
   product: AIShoppingProduct;
@@ -47,7 +48,7 @@ export default function AIProductCard({ product }: AIProductCardProps) {
         <div className="relative aspect-4/3 w-full rounded-xl overflow-hidden bg-gray-50 dark:bg-gray-900 border border-gray-100 dark:border-gray-700/60 mb-2.5">
           {product.image && product.image !== '/placeholder-product.png' ? (
             <img
-              src={product.image}
+              src={getFileUrl(product.image)}
               alt={product.name}
               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
               loading="lazy"

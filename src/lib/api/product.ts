@@ -10,9 +10,8 @@ const getAuthHeaders = (customToken?: string) => {
   };
 };
 
-/**
- * Upload product image
- */
+
+// Upload product image
 export const uploadProductImage = async (formData: FormData, customToken?: string): Promise<{ image: string; url: string }> => {
   const token = customToken || (typeof window !== "undefined" ? localStorage.getItem("token") : null);
   const response = await fetch(`${API_URL}/products/upload`, {
@@ -36,9 +35,7 @@ export const uploadProductImage = async (formData: FormData, customToken?: strin
   };
 };
 
-/**
- * Get public products (simplified array)
- */
+// Get public products (simplified array)
 export const getProducts = async (): Promise<IProduct[]> => {
   const response = await fetch(`${API_URL}/products/all`);
   if (!response.ok) {
@@ -47,9 +44,8 @@ export const getProducts = async (): Promise<IProduct[]> => {
   return response.json();
 };
 
-/**
- * Get public marketplace products with search, pagination, and filters
- */
+
+//  Get public marketplace products with search, pagination, and filters
 export const getAllProducts = async ({
   search = "",
   category = "",
@@ -95,9 +91,8 @@ export const getAllProducts = async ({
   return res.json();
 };
 
-/**
- * Get seller's products (Supports filter by status: 'approved' | 'pending' | 'rejected' | 'all')
- */
+
+// Get seller's products
 export const getSellerProducts = async (
   status?: string,
   search?: string,
@@ -141,17 +136,14 @@ export const getSellerProducts = async (
   };
 };
 
-/**
- * Get seller's admin-approved products directly
- */
+//  * Get seller's admin-approved products directly
 export const getSellerApprovedProducts = async (customToken?: string): Promise<IProduct[]> => {
   const res = await getSellerProducts("approved", undefined, customToken);
   return res.products;
 };
 
-/**
- * Get single product by ID
- */
+
+// Get single product by ID
 export const getProductById = async (productId: string): Promise<IProduct> => {
   const response = await fetch(`${API_URL}/products/${productId}`);
   if (!response.ok) {
@@ -161,9 +153,8 @@ export const getProductById = async (productId: string): Promise<IProduct> => {
   return response.json();
 };
 
-/**
- * Create a new product (Seller)
- */
+
+// Create a new product
 export const createProduct = async (productData: ProductFormData, customToken?: string) => {
   const response = await fetch(`${API_URL}/products`, {
     method: "POST",
@@ -179,9 +170,8 @@ export const createProduct = async (productData: ProductFormData, customToken?: 
   return response.json();
 };
 
-/**
- * Update product (Seller)
- */
+
+// Update product (Seller)
 export const updateProduct = async (
   productId: string,
   productData: Partial<ProductFormData>,
@@ -201,9 +191,8 @@ export const updateProduct = async (
   return response.json();
 };
 
-/**
- * Delete product (Seller)
- */
+
+// Delete product (Seller)
 export const deleteProduct = async (productId: string, customToken?: string) => {
   const response = await fetch(`${API_URL}/products/${productId}`, {
     method: "DELETE",

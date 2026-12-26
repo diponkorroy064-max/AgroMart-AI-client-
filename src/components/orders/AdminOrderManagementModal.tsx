@@ -1,19 +1,10 @@
 'use client';
-
 import React, { useState, useEffect } from 'react';
 import {
   X,
   Shield,
-  Truck,
   Package,
-  Calendar,
   AlertCircle,
-  CheckCircle2,
-  Phone,
-  MapPin,
-  RotateCcw,
-  User,
-  ShoppingBag,
 } from 'lucide-react';
 import { IOrder, OrderStatus } from '@/types/Order';
 import OrderStatusBadge, { ORDER_STATUS_DETAILS } from './OrderStatusBadge';

@@ -1,10 +1,27 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Hind_Siliguri, Noto_Sans_Bengali } from "next/font/google";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { CartProvider } from "@/contexts/CartContext";
+import { ToastProvider } from "@/contexts/ToastContext";
 import { ThemeProvider } from "@/components/layout/ThemeProvider";
 import AIAssistantWidget from "@/components/ai/AIAssistantWidget";
 import "./globals.css";
+
+const hindSiliguri = Hind_Siliguri({
+  variable: "--font-hind-siliguri",
+  subsets: ["bengali", "latin"],
+  weight: ["400", "500", "600", "700"],
+  display: "swap",
+  fallback: ["system-ui", "sans-serif"],
+});
+
+const notoBengali = Noto_Sans_Bengali({
+  variable: "--font-noto-bengali",
+  subsets: ["bengali", "latin"],
+  weight: ["500", "600", "700", "800"],
+  display: "swap",
+  fallback: ["system-ui", "sans-serif"],
+});
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -38,8 +55,8 @@ export default function RootLayout({
 }>) {
   return (
     <html
-      lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full w-full antialiased`}
+      lang="bn"
+      className={`${hindSiliguri.variable} ${notoBengali.variable} ${geistSans.variable} ${geistMono.variable} h-full w-full antialiased`}
       suppressHydrationWarning
     >
       <body className="min-h-full w-full max-w-full overflow-x-clip flex flex-col font-sans bg-white dark:bg-gray-950 text-gray-900 dark:text-gray-100 transition-colors duration-200">
@@ -51,8 +68,10 @@ export default function RootLayout({
         >
           <AuthProvider>
             <CartProvider>
-              {children}
-              <AIAssistantWidget />
+              <ToastProvider>
+                {children}
+                <AIAssistantWidget />
+              </ToastProvider>
             </CartProvider>
           </AuthProvider>
         </ThemeProvider>

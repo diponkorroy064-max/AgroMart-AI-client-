@@ -1,5 +1,4 @@
 'use client';
-
 import React, { useState, useEffect } from 'react';
 import {
   X,
@@ -129,7 +128,7 @@ export default function InventorySettingsModal({
           {/* Unit & Low Stock Threshold */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div>
-              <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5 flex items-center gap-1">
+              <label className="text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5 flex items-center gap-1">
                 <Scale className="w-3.5 h-3.5 text-emerald-600" /> পরিমাপের একক (Unit)
               </label>
               <select
@@ -146,7 +145,7 @@ export default function InventorySettingsModal({
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5 flex items-center gap-1">
+              <label className="text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5 flex items-center gap-1">
                 <Bell className="w-3.5 h-3.5 text-amber-500" /> স্বল্প স্টক অ্যালার্ট সীমা
               </label>
               <input
@@ -167,7 +166,7 @@ export default function InventorySettingsModal({
           {/* Batch Number & Warehouse Location */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div>
-              <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5 flex items-center gap-1">
+              <label className="text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5 flex items-center gap-1">
                 <Layers className="w-3.5 h-3.5 text-blue-500" /> ব্যাচ / লট নম্বর
               </label>
               <input
@@ -180,7 +179,7 @@ export default function InventorySettingsModal({
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5 flex items-center gap-1">
+              <label className="text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5 flex items-center gap-1">
                 <MapPin className="w-3.5 h-3.5 text-rose-500" /> গোডাউন / ওয়্যারহাউজ
               </label>
               <input
@@ -196,7 +195,7 @@ export default function InventorySettingsModal({
           {/* Manufacturing / Packing Date & Expiry Date */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div>
-              <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5 flex items-center gap-1">
+              <label className="text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5 flex items-center gap-1">
                 <Calendar className="w-3.5 h-3.5 text-gray-500" /> উৎপাদন / প্যাকিং তারিখ
               </label>
               <input
@@ -208,7 +207,7 @@ export default function InventorySettingsModal({
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5 flex items-center gap-1">
+              <label className="text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5 flex items-center gap-1">
                 <Calendar className="w-3.5 h-3.5 text-rose-500" /> মেয়াদোত্তীর্ণের তারিখ
               </label>
               <input

@@ -7,3 +7,5 @@ export { BlogMarketplaceBanner } from "./BlogMarketplaceBanner";
 export { BlogShareButton } from "./BlogShareButton";
 export { BlogKeyTakeaways } from "./BlogKeyTakeaways";
 export { BlogArticleBody } from "./BlogArticleBody";
+export { BlogEditorialHero } from "./BlogEditorialHero";
+export { BlogBookmarkButton } from "./BlogBookmarkButton";

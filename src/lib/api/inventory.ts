@@ -17,9 +17,8 @@ const getAuthHeaders = (customToken?: string) => {
   };
 };
 
-/**
- * Get inventory items with summary, filters, search & pagination
- */
+
+// Get inventory items with summary, filters, search & pagination
 export const getInventory = async (
   params: {
     search?: string;
@@ -56,9 +55,8 @@ export const getInventory = async (
   return response.json();
 };
 
-/**
- * Adjust product stock (restock, write-off damage, manual adjustment, expired)
- */
+
+//  * Adjust product stock
 export const adjustStock = async (payload: StockAdjustPayload, customToken?: string) => {
   const response = await fetch(`${API_URL}/inventory/adjust`, {
     method: "POST",
@@ -74,9 +72,8 @@ export const adjustStock = async (payload: StockAdjustPayload, customToken?: str
   return response.json();
 };
 
-/**
- * Update inventory settings (threshold, batch, expiry, unit, warehouse)
- */
+
+// Update inventory settings
 export const updateInventorySettings = async (
   productId: string,
   payload: InventorySettingsPayload,
@@ -96,9 +93,8 @@ export const updateInventorySettings = async (
   return response.json();
 };
 
-/**
- * Get stock movement audit logs
- */
+
+// Get stock movement audit logs
 export const getStockMovements = async (
   params: {
     productId?: string;
@@ -133,9 +129,8 @@ export const getStockMovements = async (
   return response.json();
 };
 
-/**
- * Get stock & expiry alerts
- */
+
+// Get stock & expiry alerts
 export const getInventoryAlerts = async (customToken?: string): Promise<InventoryAlertsResponse> => {
   const response = await fetch(`${API_URL}/inventory/alerts`, {
     method: "GET",
@@ -150,9 +145,8 @@ export const getInventoryAlerts = async (customToken?: string): Promise<Inventor
   return response.json();
 };
 
-/**
- * Get inventory valuation and movement reports
- */
+
+// Get inventory valuation and movement reports
 export const getInventoryReport = async (customToken?: string): Promise<InventoryReportResponse> => {
   const response = await fetch(`${API_URL}/inventory/reports`, {
     method: "GET",

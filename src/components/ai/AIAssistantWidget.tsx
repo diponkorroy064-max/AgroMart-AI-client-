@@ -102,12 +102,20 @@ export default function AIAssistantWidget() {
     }
   }, [isOpen]);
 
-  // Listen for open-agromart-ai event to toggle/open chat from anywhere
+  // Listen for open-agromart-ai event (optionally carrying a prompt to auto-send)
   useEffect(() => {
-    const handleOpen = () => setIsOpen(true);
+    const handleOpen = (e: Event) => {
+      setIsOpen(true);
+      const customPrompt = (e as CustomEvent<{ prompt?: string }> | undefined)?.detail?.prompt;
+      if (customPrompt && typeof customPrompt === 'string' && customPrompt.trim()) {
+        setTimeout(() => {
+          handleSendMessage(customPrompt.trim());
+        }, 120);
+      }
+    };
     window.addEventListener('open-agromart-ai', handleOpen);
     return () => window.removeEventListener('open-agromart-ai', handleOpen);
-  }, []);
+  }, [messages, token, isLoading]);
 
   const handleSendMessage = async (textToSend?: string) => {
     const text = (textToSend || inputMessage).trim();
@@ -184,14 +192,14 @@ export default function AIAssistantWidget() {
             type="button"
             onClick={() => setIsOpen(true)}
             aria-label="Open AI Shopping Assistant"
-            className="relative w-14 h-14 rounded-2xl bg-linear-to-tr from-emerald-700 via-green-600 to-teal-600 text-white shadow-xl shadow-emerald-700/35 hover:scale-105 active:scale-95 transition-all duration-300 flex items-center justify-center border border-white/20 cursor-pointer"
+            className="relative w-14 h-14 rounded-2xl bg-linear-to-tr from-emerald-700 via-emerald-600 to-teal-600 text-white shadow-xl shadow-emerald-700/35 hover:scale-105 active:scale-95 transition-all duration-300 flex items-center justify-center border border-white/25 cursor-pointer ring-4 ring-emerald-500/15 hover:ring-amber-400/30"
           >
             <Bot className="w-7 h-7" />
 
             {/* Pulse Indicator */}
             <span className="absolute -top-1 -right-1 flex h-4 w-4">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-              <span className="relative inline-flex rounded-full h-4 w-4 bg-emerald-500 border-2 border-white text-[9px] font-black items-center justify-center text-white">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75" />
+              <span className="relative inline-flex rounded-full h-4 w-4 bg-amber-500 border-2 border-white text-[9px] font-black items-center justify-center text-white">
                 AI
               </span>
             </span>

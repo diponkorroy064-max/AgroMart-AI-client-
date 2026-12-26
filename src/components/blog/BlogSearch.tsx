@@ -6,11 +6,13 @@ import { Search, X, Loader2 } from "lucide-react";
 interface BlogSearchProps {
   initialSearch?: string;
   currentCategory?: string;
+  variant?: "default" | "minimal";
 }
 
 export function BlogSearch({
   initialSearch = "",
   currentCategory = "all",
+  variant = "default",
 }: BlogSearchProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -60,6 +62,50 @@ export function BlogSearch({
     e.preventDefault();
     handleSearch(searchTerm);
   };
+
+  if (variant === "minimal") {
+    return (
+      <form
+        onSubmit={handleSubmit}
+        role="search"
+        className="relative w-full md:w-52 lg:w-56 shrink-0"
+      >
+        <div className="relative flex items-center border-b border-transparent focus-within:border-emerald-600 dark:focus-within:border-emerald-400 transition-colors">
+          <input
+            type="search"
+            value={searchTerm}
+            onChange={(e) => handleSearch(e.target.value)}
+            placeholder="Search..."
+            aria-label="ব্লগ খুঁজুন"
+            className="w-full py-1.5 pr-12 text-xs sm:text-sm bg-transparent text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-gray-500 focus:outline-none text-right"
+          />
+
+          {searchTerm && (
+            <button
+              type="button"
+              onClick={handleClear}
+              className="absolute right-6 p-0.5 text-slate-400 hover:text-slate-700 dark:text-gray-400 dark:hover:text-gray-200 transition-colors cursor-pointer"
+              aria-label="অনুসন্ধান মুছুন"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          )}
+
+          <button
+            type="submit"
+            aria-label="খুঁজুন"
+            className="absolute right-0 p-1 text-slate-700 dark:text-gray-300 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors cursor-pointer"
+          >
+            {isPending ? (
+              <Loader2 className="w-4 h-4 animate-spin text-emerald-600" />
+            ) : (
+              <Search className="w-4 h-4" />
+            )}
+          </button>
+        </div>
+      </form>
+    );
+  }
 
   return (
     <form

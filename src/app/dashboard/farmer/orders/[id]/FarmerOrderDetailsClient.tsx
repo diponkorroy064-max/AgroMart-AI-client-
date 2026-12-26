@@ -19,7 +19,28 @@ import OrderCancelModal from '@/components/orders/OrderCancelModal';
 import OrderReturnModal from '@/components/orders/OrderReturnModal';
 import { Button } from '@/components/ui/Button';
 import { getOrderById, cancelOrder, requestOrderReturn } from '@/lib/api/order';
+import { getFileUrl } from '@/lib/api/auth';
 import { useAuth } from '@/contexts/AuthContext';
+
+function OrderItemThumbnail({ image, name }: { image?: string; name: string }) {
+  const [hasError, setHasError] = useState(false);
+  const src = image && !hasError ? getFileUrl(image) : '';
+
+  return (
+    <div className="w-12 h-12 rounded-xl overflow-hidden border border-gray-100 dark:border-gray-700 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 flex items-center justify-center shrink-0">
+      {src ? (
+        <img
+          src={src}
+          alt={name}
+          className="w-full h-full object-cover"
+          onError={() => setHasError(true)}
+        />
+      ) : (
+        <Package size={20} />
+      )}
+    </div>
+  );
+}
 
 interface FarmerOrderDetailsClientProps {
   initialOrder: IOrder | null;
@@ -283,17 +304,7 @@ export default function FarmerOrderDetailsClient({
               className="py-3.5 first:pt-0 last:pb-0 flex items-center justify-between text-xs sm:text-sm"
             >
               <div className="flex items-center gap-3.5 min-w-0 pr-4">
-                {item.image ? (
-                  <img
-                    src={item.image}
-                    alt={item.name}
-                    className="w-12 h-12 rounded-xl object-cover border border-gray-100 dark:border-gray-700 shrink-0"
-                  />
-                ) : (
-                  <div className="w-12 h-12 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 flex items-center justify-center shrink-0">
-                    <Package size={20} />
-                  </div>
-                )}
+                <OrderItemThumbnail image={item.image} name={item.name} />
                 <div className="min-w-0 truncate">
                   <p className="font-bold text-gray-900 dark:text-white truncate">{item.name}</p>
                   <p className="text-[11px] text-gray-400 mt-0.5">

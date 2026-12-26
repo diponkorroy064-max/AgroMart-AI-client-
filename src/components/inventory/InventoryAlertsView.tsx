@@ -178,7 +178,7 @@ export default function InventoryAlertsView({
         </div>
       )}
 
-      {/* 4. Warning: Expiring Soon in 30 Days */}
+      {/* 4. Warning */}
       {expiringSoonItems.length > 0 && (
         <div className="bg-blue-50/50 dark:bg-blue-950/20 rounded-2xl border border-blue-200 dark:border-blue-800/60 p-4 sm:p-5">
           <div className="flex items-center gap-2 mb-3">

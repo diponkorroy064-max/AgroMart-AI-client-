@@ -1,4 +1,4 @@
-import { IOrder, IOrderItem, IShippingAddress, OrderStatus } from '@/types/Order';
+import { IOrder, IShippingAddress, OrderStatus } from '@/types/Order';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
 
@@ -139,7 +139,7 @@ export interface UpdateOrderStatusOptions {
   note?: string;
 }
 
-// Update order status (Seller or Admin)
+// Update order status
 export const updateOrderStatus = async (
   orderId: string,
   status: OrderStatus,

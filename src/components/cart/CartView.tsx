@@ -14,6 +14,11 @@ import {
   Tag,
 } from "lucide-react";
 import { useCart, CartItem } from "@/contexts/CartContext";
+import { useToast } from "@/contexts/ToastContext";
+import { getFileUrl } from "@/lib/api/auth";
+import { Sparkles, Check } from "lucide-react";
+
+const FREE_DELIVERY_THRESHOLD = 2000;
 
 const trustBadges = [
   { icon: ShieldCheck, text: "শতভাগ নিরাপদ পেমেন্ট গ্যারান্টি" },
@@ -23,12 +28,15 @@ const trustBadges = [
 
 export function CartView() {
   const { state, updateQuantity, removeFromCart, getCartTotal } = useCart();
+  const { showToast } = useToast();
   const [couponCode, setCouponCode] = useState("");
   const cartItems = state.items;
 
   const subtotal = getCartTotal();
   const deliveryFee = cartItems.length > 0 ? 80 : 0;
   const grandTotal = subtotal + deliveryFee;
+  const deliveryProgress = Math.min(100, Math.round((subtotal / FREE_DELIVERY_THRESHOLD) * 100));
+  const remainingForBonus = Math.max(0, FREE_DELIVERY_THRESHOLD - subtotal);
 
   const summaryItems = [
     { label: "পণ্যের উপ-মোট", value: `৳ ${subtotal}` },
@@ -63,13 +71,81 @@ export function CartView() {
     );
   }
 
+  const steps = [
+    { num: "১", label: "শপিং কার্ট", active: true },
+    { num: "২", label: "ডেলিভারি ঠিকানা", active: false },
+    { num: "৩", label: "অর্ডার নিশ্চিত", active: false },
+  ];
+
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+    <div className="space-y-6">
+      {/* 3-Step Checkout Progress Bar */}
+      <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-200/80 dark:border-gray-800 px-4 sm:px-6 py-4">
+        <div className="flex items-center justify-between max-w-xl mx-auto">
+          {steps.map((step, idx) => (
+            <div key={step.num} className="flex items-center flex-1 last:flex-none">
+              <div className="flex items-center gap-2 shrink-0">
+                <span
+                  className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold border transition ${
+                    step.active
+                      ? "bg-emerald-600 text-white border-emerald-600 shadow-xs"
+                      : "bg-gray-100 dark:bg-gray-800 text-gray-400 border-gray-200 dark:border-gray-700"
+                  }`}
+                >
+                  {step.num}
+                </span>
+                <span
+                  className={`text-xs font-semibold hidden sm:inline ${
+                    step.active
+                      ? "text-emerald-700 dark:text-emerald-400"
+                      : "text-gray-400 dark:text-gray-500"
+                  }`}
+                >
+                  {step.label}
+                </span>
+              </div>
+              {idx < steps.length - 1 && (
+                <div className="flex-1 h-0.5 mx-2 sm:mx-4 bg-gray-200 dark:bg-gray-800 rounded-full overflow-hidden">
+                  <div className={`h-full bg-emerald-500 ${idx === 0 ? "w-1/2" : "w-0"}`} />
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Reward Milestone Progress Bar */}
+      <div className="bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/80 dark:border-emerald-900/60 rounded-2xl px-4 sm:px-5 py-3.5">
+        <div className="flex items-center justify-between gap-2 text-xs font-semibold mb-2">
+          <span className="inline-flex items-center gap-1.5 text-emerald-800 dark:text-emerald-300">
+            {remainingForBonus === 0 ? (
+              <Check className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+            ) : (
+              <Sparkles className="w-4 h-4 text-amber-500" />
+            )}
+            {remainingForBonus === 0
+              ? "অভিনন্দন! আপনি অগ্রাধিকার ডেলিভারি ও বিশেষ কৃষি অফারের জন্য যোগ্য হয়েছেন।"
+              : `আরো ৳ ${remainingForBonus.toLocaleString("bn-BD")} যোগ করলে অগ্রাধিকার ডেলিভারি মাইলফলক পূর্ণ হবে!`}
+          </span>
+          <span className="text-emerald-700 dark:text-emerald-400 shrink-0 tabular-nums">
+            {deliveryProgress}%
+          </span>
+        </div>
+        <div className="h-2 w-full bg-emerald-100 dark:bg-emerald-950 rounded-full overflow-hidden">
+          <div
+            className="h-full bg-linear-to-r from-emerald-500 to-amber-400 rounded-full transition-all duration-500"
+            style={{ width: `${deliveryProgress}%` }}
+          />
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
       {/* Left: Cart Items List (7 or 8 columns) */}
       <div className="lg:col-span-8 space-y-4">
-        <div className="bg-white dark:bg-gray-800/60 rounded-2xl border border-gray-200/80 dark:border-gray-700/80 divide-y divide-gray-100 dark:divide-gray-800 overflow-hidden">
+        <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-200/80 dark:border-gray-800 divide-y divide-gray-100 dark:divide-gray-800 overflow-hidden">
           {cartItems.map((item: CartItem) => {
             const itemTotal = (item.price || 0) * (item.quantity || 1);
+            const imgSrc = getFileUrl(item.image) || item.image || "/placeholder.png";
 
             return (
               <div
@@ -78,11 +154,13 @@ export function CartView() {
               >
                 {/* Thumbnail & Product Details */}
                 <div className="flex items-center gap-4 flex-1 min-w-0">
-                  <div className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-xl overflow-hidden bg-gray-100 dark:bg-gray-900 border border-gray-200/70 dark:border-gray-700/70 shrink-0">
+                  <div className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-xl overflow-hidden bg-gray-100 dark:bg-gray-800 border border-gray-200/70 dark:border-gray-700/70 shrink-0">
                     <Image
-                      src={item.image || "/placeholder.png"}
+                      src={imgSrc}
                       alt={item.name}
                       fill
+                      unoptimized={imgSrc.includes("localhost") || imgSrc.includes("127.0.0.1")}
+                      sizes="96px"
                       className="object-cover"
                     />
                   </div>
@@ -146,7 +224,10 @@ export function CartView() {
                   <button
                     type="button"
                     aria-label="সরিয়ে ফেলুন"
-                    onClick={() => removeFromCart(String(item._id))}
+                    onClick={() => {
+                      removeFromCart(String(item._id));
+                      showToast(`"${item.name}" কার্ট থেকে সরানো হয়েছে`, "info");
+                    }}
                     className="p-2 rounded-lg text-gray-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 transition cursor-pointer"
                     title="পণ্যটি কার্ট থেকে সরান"
                   >
@@ -246,6 +327,7 @@ export function CartView() {
             })}
           </div>
         </div>
+      </div>
       </div>
     </div>
   );

@@ -1,8 +1,7 @@
 'use client';
-
-import React, { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
-import { Bell, CheckCheck, Clock, Package, AlertCircle, ExternalLink } from 'lucide-react';
+import { Bell, CheckCheck, Package, ExternalLink } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { getMyNotifications, markNotificationRead, markAllNotificationsRead } from '@/lib/api/notification';
 import { INotification } from '@/types/Notification';

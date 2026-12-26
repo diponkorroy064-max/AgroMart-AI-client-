@@ -1,11 +1,11 @@
 'use client';
-
-import React, { useState } from 'react';
+import { useState } from 'react';
 import withAuth from '@/hooks/withAuth';
 import DashboardHeader from '@/components/dashboard/DashboardHeader';
 import DashboardCard from '@/components/dashboard/DashboardCard';
 import { Button } from '@/components/ui/Button';
 import { useAuth } from '@/contexts/AuthContext';
+import Image from 'next/image';
 import ProfileEditModal, { getFileUrl } from '@/components/dashboard/ProfileEditModal';
 import {
   User,
@@ -18,10 +18,6 @@ import {
   Key,
   Shield,
   CheckCircle2,
-  Lock,
-  Layers,
-  Activity,
-  Award,
 } from 'lucide-react';
 import { getRoleNameInBangla } from '@/constants/navigation';
 
@@ -96,7 +92,9 @@ function AdminProfileClient({ initialUser = null }: AdminProfileClientProps) {
               {/* Avatar - Centered on the dividing line */}
               <div className="-mt-14 sm:-mt-16 w-24 h-24 sm:w-28 sm:h-28 rounded-2xl border-4 border-white dark:border-gray-800 bg-linear-to-tr from-emerald-600 to-teal-500 text-white flex items-center justify-center font-black text-3xl sm:text-4xl shadow-xl shrink-0 overflow-hidden bg-white dark:bg-gray-800">
                 {user?.avatar ? (
-                  <img
+                  <Image
+                    width={112}
+                    height={112}
                     src={getFileUrl(user.avatar)}
                     alt={user.name || 'Admin'}
                     className="w-full h-full object-cover"

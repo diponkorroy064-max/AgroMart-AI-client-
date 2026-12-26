@@ -4,6 +4,7 @@ const nextConfig = {
     optimizePackageImports: ["lucide-react", "react-icons"],
   },
   images: {
+    dangerouslyAllowLocalIP: true,
     formats: ["image/avif", "image/webp"],
     remotePatterns: [
       {

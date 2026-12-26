@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState, useCallback, useMemo } from "react";
+import { useEffect, useState, useCallback, useMemo, useRef } from "react";
 import { useSearchParams } from "next/navigation";
 import {
   Search,
@@ -14,6 +14,7 @@ import { getAllProducts } from "@/lib/api/product";
 import { getCategories } from "@/lib/api/category";
 import { ICategory } from "@/types/Category";
 import { ProductCard } from "@/components/ui/ProductCard";
+import { CardGridSkeleton } from "@/components/ui/Skeleton";
 import { categoriesData, Products as fallbackProducts } from "@/data/home-data";
 
 const DEFAULT_CATEGORIES: ICategory[] = categoriesData.map((c, index) => ({
@@ -75,14 +76,32 @@ const filterFallbackProducts = (cat: string, searchStr: string, sortStr: string)
   return list;
 };
 
-export function ProductsView() {
+interface ProductsViewProps {
+  initialProducts?: IProduct[];
+  initialTotal?: number;
+  initialTotalPages?: number;
+  initialCategories?: ICategory[];
+}
+
+export function ProductsView({
+  initialProducts,
+  initialTotal,
+  initialTotalPages,
+  initialCategories,
+}: ProductsViewProps = {}) {
   const searchParams = useSearchParams();
   const urlCategory = searchParams.get("category");
   const urlSearch = searchParams.get("search") || searchParams.get("q") || "";
 
-  const [products, setProducts] = useState<IProduct[]>([]);
-  const [dynamicCategories, setDynamicCategories] = useState<ICategory[]>(DEFAULT_CATEGORIES);
-  const [loading, setLoading] = useState(true);
+  const hasInitialProducts = Array.isArray(initialProducts) && initialProducts.length > 0;
+  const hasInitialCategories = Array.isArray(initialCategories) && initialCategories.length > 0;
+  const skipInitialFetchRef = useRef(hasInitialProducts);
+
+  const [products, setProducts] = useState<IProduct[]>(initialProducts || []);
+  const [dynamicCategories, setDynamicCategories] = useState<ICategory[]>(
+    hasInitialCategories ? initialCategories! : DEFAULT_CATEGORIES
+  );
+  const [loading, setLoading] = useState(!hasInitialProducts);
 
   // Filters & Search
   const [search, setSearch] = useState(urlSearch);
@@ -93,11 +112,12 @@ export function ProductsView() {
 
   // Pagination states
   const [page, setPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
-  const [totalProducts, setTotalProducts] = useState(0);
+  const [totalPages, setTotalPages] = useState(initialTotalPages || 1);
+  const [totalProducts, setTotalProducts] = useState(initialTotal || 0);
 
-  // Fetch active categories on mount
+  // Fetch active categories on mount only if not already provided via SSR
   useEffect(() => {
+    if (hasInitialCategories) return;
     let isMounted = true;
     const loadCategories = async () => {
       try {
@@ -113,7 +133,7 @@ export function ProductsView() {
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [hasInitialCategories]);
 
   // Sync category from URL parameter directly with dynamic categories
   useEffect(() => {
@@ -200,6 +220,10 @@ export function ProductsView() {
   }, [debouncedSearch, category, subcategory, sort, page]);
 
   useEffect(() => {
+    if (skipInitialFetchRef.current) {
+      skipInitialFetchRef.current = false;
+      return;
+    }
     fetchProducts();
   }, [fetchProducts]);
 
@@ -445,18 +469,7 @@ export function ProductsView() {
 
       {/* Products Grid / States */}
       {loading ? (
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 xl:grid-cols-5 gap-3.5 sm:gap-4.5">
-          {Array.from({ length: ITEMS_PER_PAGE }).map((_, index) => (
-            <div
-              key={index}
-              className="rounded-xl sm:rounded-2xl border border-gray-200/80 dark:border-gray-700/80 bg-white dark:bg-gray-800/60 p-3 sm:p-3.5 space-y-2.5 animate-pulse"
-            >
-              <div className="aspect-square w-full rounded-lg bg-gray-100 dark:bg-gray-800" />
-              <div className="h-3.5 bg-gray-100 dark:bg-gray-800 rounded w-4/5" />
-              <div className="h-4 bg-gray-100 dark:bg-gray-800 rounded w-1/2" />
-            </div>
-          ))}
-        </div>
+        <CardGridSkeleton count={ITEMS_PER_PAGE} />
       ) : products.length === 0 ? (
         <div className="bg-white dark:bg-gray-800/60 rounded-2xl border border-gray-200/80 dark:border-gray-700/80 p-12 sm:p-16 text-center">
           <div className="w-16 h-16 rounded-2xl bg-gray-50 dark:bg-gray-900 text-gray-400 dark:text-gray-500 flex items-center justify-center mx-auto mb-4 border border-gray-100 dark:border-gray-800">

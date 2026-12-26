@@ -1,7 +1,6 @@
 'use client';
-
 import React from 'react';
-import DashboardNavbar, { DashboardNavbarProps } from './DashboardNavbar';
+import DashboardNavbar from './DashboardNavbar';
 
 export interface TopbarProps {
   open: boolean;

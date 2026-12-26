@@ -18,9 +18,30 @@ import {
 import { Button } from '@/components/ui/Button';
 import { useAuth } from '@/contexts/AuthContext';
 import { getMyOrders } from '@/lib/api/order';
+import { getFileUrl } from '@/lib/api/auth';
 import { IOrder } from '@/types/Order';
 import OrderStatusBadge from '@/components/orders/OrderStatusBadge';
 import OrderDetailsModal from '@/components/orders/OrderDetailsModal';
+
+function OrderItemThumbnail({ image, name }: { image?: string; name: string }) {
+  const [hasError, setHasError] = useState(false);
+  const src = image && !hasError ? getFileUrl(image) : '';
+
+  return (
+    <div className="w-11 h-11 rounded-xl overflow-hidden border border-gray-200/80 dark:border-gray-700 bg-emerald-50 dark:bg-emerald-950/60 flex items-center justify-center shrink-0 text-emerald-700 dark:text-emerald-400">
+      {src ? (
+        <img
+          src={src}
+          alt={name}
+          className="w-full h-full object-cover"
+          onError={() => setHasError(true)}
+        />
+      ) : (
+        <Package className="w-4 h-4" />
+      )}
+    </div>
+  );
+}
 
 interface FarmerOrdersClientProps {
   initialOrders: IOrder[];
@@ -240,9 +261,7 @@ export default function FarmerOrdersClient({ initialOrders }: FarmerOrdersClient
                         className="py-2.5 first:pt-0 last:pb-0 flex items-center justify-between text-xs sm:text-sm"
                       >
                         <div className="flex items-center gap-3 min-w-0 pr-4">
-                          <div className="w-9 h-9 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-100 dark:border-emerald-900 flex items-center justify-center shrink-0 text-emerald-700 dark:text-emerald-400">
-                            <Package className="w-4 h-4" />
-                          </div>
+                          <OrderItemThumbnail image={item.image} name={item.name} />
                           <div className="min-w-0 truncate">
                             <p className="font-semibold text-gray-900 dark:text-gray-100 truncate">
                               {item.name}

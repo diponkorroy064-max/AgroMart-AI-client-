@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 
 export default function CartPage() {
   return (
-    <div className="bg-white dark:bg-gray-900 min-h-screen">
+    <div className="bg-white dark:bg-gray-950 min-h-screen">
       <main className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-10">
         {/* Minimalist Header */}
         <header className="mb-4">

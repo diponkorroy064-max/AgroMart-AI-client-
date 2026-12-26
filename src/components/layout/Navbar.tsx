@@ -11,7 +11,7 @@ import ThemeToggle from "@/components/ui/ThemeToggle";
 export default function Navbar() {
   return (
     <>
-      {/* 1. Top Announcement & Hotline Strip (Visible at top of page, scrolls out of view) */}
+      {/* Top Announcement & Hotline Strip */}
       <div className="w-full bg-linear-to-r from-emerald-900 via-green-800 to-teal-900 text-white text-xs py-1.5 sm:py-2 border-b border-emerald-800/60">
         <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-1 sm:gap-4">
           <div className="flex items-center gap-1.5 sm:gap-2 text-emerald-100 font-medium text-center sm:text-left text-[11px] sm:text-xs">
@@ -35,7 +35,7 @@ export default function Navbar() {
         </div>
       </div>
 
-      {/* 2. Main Glassmorphism Navbar (Sticky at top: 0 during scrolling) */}
+      {/* Main Glassmorphism Navbar */}
       <header className="sticky top-0 z-50 w-full bg-white/95 dark:bg-gray-900/95 backdrop-blur-xl border-b border-gray-200 dark:border-gray-800 shadow-xs transition-colors duration-200">
         <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex h-15 sm:h-18 items-center justify-between gap-2 sm:gap-4">
@@ -60,7 +60,7 @@ export default function Navbar() {
                 </span>
               </div>
 
-              <div className="flex items-center gap-1.5 mt-0.5 hidden sm:flex">
+              <div className="flex items-center gap-1.5 mt-0.5 sm:flex">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                 <span className="text-[10px] font-bold text-emerald-700 dark:text-emerald-400 tracking-wide">
                   স্মার্ট কৃষি মার্কেটপ্লেস
@@ -68,21 +68,21 @@ export default function Navbar() {
               </div>
             </Link>
 
-            {/* Desktop Navigation Links (Client leaf for active state) */}
+            {/* Desktop Navigation Links */}
             <NavbarLinks />
 
             {/* Right Action Tools */}
             <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
-              {/* Shopping Cart Icon with Live Badge (Client Leaf) */}
+              {/* Client Leaf */}
               <NavbarCartBadge />
 
-              {/* Theme Toggle Button (Navbar Only) */}
+              {/* Theme Toggle Button */}
               <ThemeToggle />
 
-              {/* User Authentication & Dashboard Controls (Client Leaf, visible sm+) */}
+              {/* User Authentication & Dashboard Controls */}
               <NavbarUserNav />
 
-              {/* Mobile Menu Hamburger (Client Leaf) */}
+              {/* Mobile Menu Hamburger */}
               <NavbarMobileMenu />
             </div>
           </div>

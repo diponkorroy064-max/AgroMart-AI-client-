@@ -1,6 +1,6 @@
 import { IProduct, ProductStatus } from "@/types/Product";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
+const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
 const getAuthHeaders = (customToken?: string) => {
   const token = customToken || (typeof window !== "undefined" ? localStorage.getItem("token") : null);
@@ -38,9 +38,7 @@ export interface AdminStatsResponse {
   recentOrders: any[];
 }
 
-/**
- * Get aggregated platform statistics for Admin Dashboard
- */
+// Get aggregated platform
 export const getAdminStats = async (token?: string): Promise<AdminStatsResponse> => {
   const response = await fetch(`${API_URL}/admin/stats`, {
     headers: getAuthHeaders(token),
@@ -55,9 +53,7 @@ export const getAdminStats = async (token?: string): Promise<AdminStatsResponse>
   return response.json();
 };
 
-/**
- * Get admin products for review
- */
+// Get admin products for review
 export const getAdminProducts = async (
   status?: string,
   search?: string,
@@ -80,9 +76,7 @@ export const getAdminProducts = async (
   return response.json();
 };
 
-/**
- * Approve or reject a product
- */
+// Approve or reject a product
 export const updateProductStatusByAdmin = async (
   productId: string,
   status: ProductStatus,
@@ -102,9 +96,7 @@ export const updateProductStatusByAdmin = async (
   return response.json();
 };
 
-/**
- * Get all users across platform
- */
+// Get all users across platform
 export const getAdminUsers = async (token?: string) => {
   const response = await fetch(`${API_URL}/admin/users`, {
     headers: getAuthHeaders(token),
@@ -119,9 +111,7 @@ export const getAdminUsers = async (token?: string) => {
   return response.json();
 };
 
-/**
- * Update user role by admin
- */
+// Update user role by admin
 export const updateUserRoleByAdmin = async (userId: string, role: string, token?: string) => {
   const response = await fetch(`${API_URL}/admin/users/${userId}/role`, {
     method: "PATCH",
@@ -137,9 +127,7 @@ export const updateUserRoleByAdmin = async (userId: string, role: string, token?
   return response.json();
 };
 
-/**
- * Remove/delete a user by admin
- */
+// Remove/delete a user by admin
 export const deleteUserByAdmin = async (userId: string, token?: string) => {
   const response = await fetch(`${API_URL}/admin/users/${userId}`, {
     method: "DELETE",
@@ -154,9 +142,7 @@ export const deleteUserByAdmin = async (userId: string, token?: string) => {
   return response.json();
 };
 
-/**
- * Get all orders across marketplace
- */
+// Get all orders across marketplace
 export const getAdminOrders = async (status?: string, search?: string, token?: string) => {
   const params = new URLSearchParams();
   if (status && status !== "all") params.append("status", status);

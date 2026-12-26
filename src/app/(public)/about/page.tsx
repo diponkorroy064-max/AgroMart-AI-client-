@@ -23,7 +23,7 @@ export const metadata: Metadata = {
   },
 };
 
-// Reusable Section Header Component (prevents repeated markup)
+// Reusable Section Header Component
 interface SectionHeaderProps {
   badge?: string;
   title: string;

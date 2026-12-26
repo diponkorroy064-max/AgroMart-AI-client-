@@ -16,9 +16,8 @@ const getAuthHeaders = (customToken?: string) => {
   };
 };
 
-/**
- * Fetch all categories with subcategories & product counts
- */
+
+// Fetch all categories with subcategories & product counts
 export const getCategories = async (
   params: {
     status?: string;
@@ -43,9 +42,8 @@ export const getCategories = async (
   return data;
 };
 
-/**
- * Get single category by ID
- */
+
+// Get single category by ID
 export const getCategoryById = async (id: string): Promise<{ success: boolean; category: ICategory }> => {
   const res = await fetch(`${API_URL}/categories/${id}`, {
     method: 'GET',
@@ -59,9 +57,8 @@ export const getCategoryById = async (id: string): Promise<{ success: boolean; c
   return data;
 };
 
-/**
- * Create a new category (Admin)
- */
+
+// Create a new category (Admin)
 export const createCategory = async (
   formData: CategoryFormData
 ): Promise<{ success: boolean; message: string; category: ICategory }> => {
